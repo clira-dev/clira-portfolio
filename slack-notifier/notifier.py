@@ -27,11 +27,12 @@ import sys
 import urllib.error
 import urllib.request
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 from string import Template
-from typing import Any, Callable
+from typing import Any
 
 # --------------------------------------------------------------------------- #
 # Configuration
@@ -44,10 +45,7 @@ ANTHROPIC_API_KEY_ENV = "ANTHROPIC_API_KEY"
 DEFAULT_MODEL = "claude-opus-4-8"
 
 TITLE_TEMPLATE = Template("[$severity] $title")
-BODY_TEMPLATE = Template(
-    "$message\n\n"
-    "_Source:_ `$source`  |  _Time:_ `$timestamp`"
-)
+BODY_TEMPLATE = Template("$message\n\n_Source:_ `$source`  |  _Time:_ `$timestamp`")
 
 
 class Severity(str, Enum):
@@ -150,9 +148,7 @@ class AnthropicClient(LLMClient):
 
         key = api_key if api_key is not None else os.environ.get(ANTHROPIC_API_KEY_ENV)
         if not key:
-            raise ValueError(
-                f"{ANTHROPIC_API_KEY_ENV} is not set; cannot call Anthropic API."
-            )
+            raise ValueError(f"{ANTHROPIC_API_KEY_ENV} is not set; cannot call Anthropic API.")
 
         self._client = anthropic.Anthropic(api_key=key)
         self._model = model
@@ -179,9 +175,7 @@ _STUB_ENHANCEMENTS: dict[str, str] = {
         "Checkout latency crossed the 2s SLO (p95 at 2.4s). Traffic is elevated "
         "but within capacity; monitor payment-provider callbacks."
     ),
-    "evt-003": (
-        "Nightly backup finished successfully. Archive size 12.4 GB, checksum verified."
-    ),
+    "evt-003": ("Nightly backup finished successfully. Archive size 12.4 GB, checksum verified."),
 }
 
 
@@ -247,7 +241,9 @@ def _metadata_fields(metadata: dict[str, Any]) -> list[dict[str, str]]:
     return fields
 
 
-def format_slack_payload(event: AlertEvent, *, enhanced_message: str | None = None) -> dict[str, Any]:
+def format_slack_payload(
+    event: AlertEvent, *, enhanced_message: str | None = None
+) -> dict[str, Any]:
     """Build a Slack incoming-webhook JSON body with a colored attachment."""
     body = enhanced_message if enhanced_message is not None else event.message
     title = TITLE_TEMPLATE.substitute(
@@ -275,7 +271,9 @@ def format_slack_payload(event: AlertEvent, *, enhanced_message: str | None = No
     return {"attachments": [attachment]}
 
 
-def format_discord_payload(event: AlertEvent, *, enhanced_message: str | None = None) -> dict[str, Any]:
+def format_discord_payload(
+    event: AlertEvent, *, enhanced_message: str | None = None
+) -> dict[str, Any]:
     """Build a Discord webhook JSON body with a colored embed."""
     body = enhanced_message if enhanced_message is not None else event.message
     title = TITLE_TEMPLATE.substitute(

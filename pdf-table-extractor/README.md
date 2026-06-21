@@ -1,12 +1,15 @@
 # PDF Table Extractor
 
-A production-minded Python tool that turns PDF-extracted plain text into
-structured JSON — header fields plus line-item tables — with deterministic
-table parsing, optional Claude refinement, and arithmetic validation so bad
-extractions are caught before they reach your database.
+**Turns whitespace-aligned PDF text into structured JSON — header fields plus
+line-item tables — and validates the arithmetic (`subtotal + tax + shipping ≈
+total`) so a bad extraction is caught before your database sees it. Table parsing
+is deterministic and offline; `pytest` green, no API key.** This is the delivery
+template for the gig: *"extract tables and key fields from PDF documents into
+clean JSON."*
 
-It is the reusable delivery template for the common freelance gig: *"extract
-tables and key fields from PDF documents into clean JSON."*
+It turns PDF-extracted plain text into structured JSON with deterministic table
+parsing, optional Claude refinement, and a confidence score that routes
+low-confidence extractions to human review.
 
 ---
 
@@ -46,8 +49,9 @@ export ANTHROPIC_API_KEY="sk-ant-..."
 python pdf_table_extractor.py sample_purchase_order.txt
 ```
 
-Without `ANTHROPIC_API_KEY`, the CLI uses `StubClient` and prints the
-deterministic sample output — useful for demos and CI.
+Without `ANTHROPIC_API_KEY`, the CLI uses `StubClient` (a reference
+implementation of the `LLMClient` interface) and prints deterministic sample
+output — so the run is reproducible offline and in CI.
 
 ### Run the tests (offline — no API key or network)
 
@@ -93,8 +97,8 @@ pdf-table-extractor/
   access; the LLM pass only refines ambiguous fields.
 - **`LLMClient`** — pluggable interface; swap `AnthropicClient` for another
   provider or a mock in tests.
-- **`StubClient`** — returns fixed JSON for the bundled sample so tests and
-  portfolio demos never need network access.
+- **`StubClient`** — a reference implementation that returns fixed JSON for the
+  bundled sample so tests and a local run never need network access.
 - **Repair path** — heuristic JSON fixes (trailing commas, fence stripping)
   first; one LLM repair call if still unparseable.
 - **Never crashes on bad input** — empty text and garbage JSON degrade to
@@ -113,4 +117,4 @@ metadata.
 
 ---
 
-Built by [clira](https://clira.dev) — AI delivery for teams that need production-quality code, not demos.
+Built by [clira](https://clira.dev) — PDF-to-JSON that validates the totals before they land.

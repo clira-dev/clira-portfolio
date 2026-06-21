@@ -10,7 +10,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-
 from email_parser import (
     FixedIntentClient,
     StubClient,
@@ -92,10 +91,7 @@ def test_parse_invoice_attachment(invoice_raw):
 
 
 def test_extract_links_deduplicates_and_strips_punctuation():
-    text = (
-        "See https://example.com/a and https://example.com/a. "
-        "Also https://example.com/b)."
-    )
+    text = "See https://example.com/a and https://example.com/a. Also https://example.com/b)."
     links = extract_links(text)
 
     assert links == ["https://example.com/a", "https://example.com/b"]

@@ -1,5 +1,9 @@
-# Runtime (optional — only needed for live Claude narrative)
-anthropic>=0.40
+# The auditor, judge, fixture-replay, Markdown, and SARIF output are
+# STANDARD-LIBRARY ONLY. The HTTP target adapter uses urllib (stdlib).
+# Nothing here is needed to run `python3 -m pytest -q` or to audit a fixture.
 
-# Testing
-pytest>=8.0
+# Optional — only for the AnthropicTarget production adapter (real API calls):
+# anthropic>=0.40
+
+# Optional — for running the test suite if pytest isn't already available:
+# pytest>=8.0

@@ -12,7 +12,6 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
-
 from csv_etl_cleaner import (
     build_quality_report,
     normalize_columns,
@@ -126,7 +125,14 @@ def test_normalize_columns_handles_aliases():
         columns=["Customer ID", "FULL NAME", "Email Address", "Join Date", "Subscription", "MRR"]
     )
     out = normalize_columns(df)
-    assert set(out.columns) >= {"record_id", "full_name", "email", "signup_date", "plan", "monthly_spend"}
+    assert set(out.columns) >= {
+        "record_id",
+        "full_name",
+        "email",
+        "signup_date",
+        "plan",
+        "monthly_spend",
+    }
 
 
 # --------------------------------------------------------------------------- #

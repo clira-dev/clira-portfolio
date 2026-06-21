@@ -8,7 +8,6 @@ All tests use StubClient or rule-based parsing — no API key or network require
 from __future__ import annotations
 
 import pytest
-
 from pdf_table_extractor import (
     STUB_SAMPLE_OUTPUT,
     MalformedThenFixedClient,
@@ -25,7 +24,6 @@ from pdf_table_extractor import (
     parse_llm_json,
     validate_extraction,
 )
-
 
 SAMPLE_PATH = "sample_purchase_order.txt"
 

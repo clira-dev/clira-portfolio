@@ -11,7 +11,6 @@ import csv
 from pathlib import Path
 
 import pytest
-
 from content_batch import (
     STUB_BY_SKU,
     StubClient,
@@ -89,7 +88,9 @@ def test_build_content_prompt_includes_sku(sample_rows):
 
 
 def test_parse_llm_json_strips_markdown_fence():
-    raw = '```json\n{"product_description": "Hi", "seo_title": "T", "seo_meta_description": "M"}\n```'
+    raw = (
+        '```json\n{"product_description": "Hi", "seo_title": "T", "seo_meta_description": "M"}\n```'
+    )
     parsed, repaired = parse_llm_json(raw, allow_repair=False)
     assert parsed["product_description"] == "Hi"
     assert repaired is True
@@ -188,7 +189,7 @@ def test_committed_sample_output_matches_stub_batch():
         on_disk = list(csv.DictReader(handle))
 
     assert len(on_disk) == len(rows) == 3
-    for disk_row, fresh_row in zip(on_disk, rows):
+    for disk_row, fresh_row in zip(on_disk, rows, strict=False):
         assert disk_row["sku"] == fresh_row["sku"]
         assert disk_row["product_description"] == fresh_row["product_description"]
         assert disk_row["seo_title"] == fresh_row["seo_title"]

@@ -1,11 +1,15 @@
 # Security Config Audit
 
-A small, production-minded Python tool that scans a project directory for leaked
-secrets and common security misconfigurations, then emits a structured findings
-report with severities and optional executive narrative via Claude.
+**Catches the credential leak before it ships: scans a repo for AWS / Anthropic /
+GitHub / Stripe tokens, PEM keys, and DB URLs with embedded passwords plus unsafe
+defaults (DEBUG, disabled TLS, wildcard CORS), severity-rates each finding, and
+redacts the matched secret in the report. Exits non-zero on any critical for CI.
+`pytest` green offline, no API key.** This is the delivery template for the gig:
+*"audit our repo/config for security issues before we ship."*
 
-It is the reusable delivery template for the common freelance gig: *"audit our
-repo/config for security issues before we ship."*
+It scans a project directory for leaked secrets and common security
+misconfigurations, then emits a structured findings report with severities and an
+optional executive narrative via Claude.
 
 ---
 
@@ -46,8 +50,8 @@ export ANTHROPIC_API_KEY="sk-ant-..."
 python audit.py sample_project --narrative --out output/sample_report.json
 ```
 
-Without `ANTHROPIC_API_KEY`, `--narrative` uses `StubClient` — useful for demos
-and CI.
+Without `ANTHROPIC_API_KEY`, `--narrative` uses `StubClient` (a reference
+implementation) — reproducible offline and in CI.
 
 ### Run the tests (offline — no API key or network)
 
@@ -97,8 +101,8 @@ security-config-audit/
 
 - **Rule engine** — compiled regex rules with stable IDs, categories, and
   remediation text; easy to extend without external services.
-- **`StubClient`** — deterministic narrative for portfolio demos and CI; never
-  calls the network.
+- **`StubClient`** — a reference implementation that produces a deterministic
+  narrative for a local run and CI; never calls the network.
 - **Safe output** — snippets redact matched secret material; the CLI never prints
   environment variable values.
 - **Exit code** — returns `1` when any `critical` finding exists (CI-friendly).
@@ -115,4 +119,4 @@ severity, file/line, redacted snippet, and recommendation.
 
 ---
 
-Built by [clira](https://clira.dev) — AI delivery for teams that need production-quality code, not demos.
+Built by [clira](https://clira.dev) — secret-and-misconfig scanning that fails the build on a critical.

@@ -1,30 +1,61 @@
-# clira — portfolio
+# clira — portfolio structure
 
-**AI-powered software & security — for teams building with AI.**
+This portfolio is organized in two tiers. Read the **flagships** first: they are
+the deepest, most rigorously measured deliverables and the best signal of how
+clira works. The **reference index** below them is a broad library of tested
+delivery templates spanning AI, automation, integration, and security — each one
+runnable offline in one command (`pip install -r requirements.txt && pytest`).
 
-Clean, tested reference projects across AI delivery, automation, integration, and security. Each runs offline with one command (`pip install -r requirements.txt && python -m pytest`).
+Every project in both tiers ships with a real test suite, a reproducible
+before/after on bundled inputs, and honest scoping (where the code uses an
+offline stub or fixture, it is described as a reference implementation, not a
+production claim).
 
-| Project | What it does |
-|---|---|
-| [`ai-content-batch`](./ai-content-batch) | A small, production-minded Python tool that reads a product catalog CSV and |
-| [`ai-doc-extractor`](./ai-doc-extractor) | A small, production-minded Python tool that turns messy invoice, receipt, and |
-| [`ai-erp-crm-integration`](./ai-erp-crm-integration) | A production-minded Python pipeline that ingests incoming purchase orders or |
-| [`ai-invoice-ap-automation`](./ai-invoice-ap-automation) | A small, production-minded Python tool that automates accounts-payable intake: |
-| [`ai-leadgen-pipeline`](./ai-leadgen-pipeline) | A small, production-minded Python tool that reads raw B2B lead data (company, |
-| [`ai-meeting-notes-actions`](./ai-meeting-notes-actions) | A small, production-minded Python tool that turns raw meeting transcripts into |
-| [`ai-support-triage`](./ai-support-triage) | A small, production-minded Python tool that classifies and prioritizes support |
-| [`csv-etl-cleaner`](./csv-etl-cleaner) | A small, production-minded Python/pandas tool that turns a messy customer or |
-| [`email-parser-classifier`](./email-parser-classifier) | A small, production-minded Python tool that parses raw `.eml` / RFC 822 email |
-| [`financial-data-cleaner`](./financial-data-cleaner) | A small, production-minded Python/pandas tool that turns a messy financial-transactions |
-| [`llm-security-audit`](./llm-security-audit) | A small, production-minded Python tool that runs an offline red-team probe battery |
-| [`pdf-table-extractor`](./pdf-table-extractor) | A production-minded Python tool that turns PDF-extracted plain text into |
-| [`rag-knowledge-qa`](./rag-knowledge-qa) | A small, production-minded Python pipeline that indexes a folder of Markdown and |
-| [`resilient-api-client`](./resilient-api-client) | A small, production-minded Python REST client wrapper that adds the reliability |
-| [`security-config-audit`](./security-config-audit) | A small, production-minded Python tool that scans a project directory for leaked |
-| [`slack-notifier`](./slack-notifier) | A small, production-minded Python utility that formats operational events into |
-| [`stripe-subscription-sync`](./stripe-subscription-sync) | A small, production-minded Python tool that turns Stripe subscription webhook |
-| [`stripe-webhook-handler`](./stripe-webhook-handler) | A small, production-shaped FastAPI service that accepts webhook deliveries from a |
-| [`vibe-code-rescue`](./vibe-code-rescue) | A small, production-minded Python tool that **diagnoses, patches, and reports** |
-| [`web-scraper-to-csv`](./web-scraper-to-csv) | A small, production-minded Python tool that turns messy product-listing HTML into a |
+---
+
+## Flagships — start here
+
+The four deliverables that show the security + AI-build-rescue wedge end to end,
+each with a measured outcome:
+
+| Flagship | The wedge | Proof point |
+|---|---|---|
+| [`llm-security-audit`](./llm-security-audit) | LLM/AI security — OWASP LLM Top 10 (2025) black-box red-team | 11 findings at 100% ASR vs a vulnerable target, 0 vs a hardened one; ships a Markdown + SARIF 2.1.0 deliverable; 22 tests, offline |
+| [`vibe-code-rescue`](./vibe-code-rescue) | Rescue broken AI-generated apps | Finds 7 classes of dangerous AI-emitted bugs and applies surgical, line-level fixes to *your* source; exits non-zero until clean; stdlib-only, offline |
+| [`ai-doc-extractor`](./ai-doc-extractor) | AI document extraction with a measured eval harness | 100% field accuracy on the 8-doc gold set, 87.5% arithmetic-reconciliation pass-rate; reproduce with `python3 evaluator.py` in under a second |
+| [`ai-erp-crm-integration`](./ai-erp-crm-integration) | Production AI integration that survives real traffic | Content-addressed idempotency replays true duplicates and surfaces real corrections as a `409 conflict`; 29 tests, stdlib-only, offline |
+
+---
+
+## Reference index
+
+Tested delivery templates covering the common gigs. Browse by the outcome you
+need; each README leads with that project's specific result.
+
+**AI delivery & extraction**
+- [`ai-content-batch`](./ai-content-batch) — catalog CSV → product copy + SEO metadata at scale
+- [`ai-invoice-ap-automation`](./ai-invoice-ap-automation) — invoices → approval-ready AP records + exceptions report
+- [`ai-leadgen-pipeline`](./ai-leadgen-pipeline) — scraped company data → ranked leads + personalized outreach
+- [`ai-meeting-notes-actions`](./ai-meeting-notes-actions) — transcripts → brief + action items with owners and due dates
+- [`ai-support-triage`](./ai-support-triage) — tickets → tagged, routed, with a draft reply
+- [`email-parser-classifier`](./email-parser-classifier) — `.eml` → one JSON record + intent (lead/support/spam/invoice)
+- [`pdf-table-extractor`](./pdf-table-extractor) — PDF text → structured JSON with arithmetic validation
+- [`rag-knowledge-qa`](./rag-knowledge-qa) — docs → cited, auditable answers
+
+**Data engineering**
+- [`csv-etl-cleaner`](./csv-etl-cleaner) — messy customer export → schema-validated, deduplicated dataset + quality report
+- [`financial-data-cleaner`](./financial-data-cleaner) — transactions CSV → reconciled dataset; near-dups flagged, never deleted
+- [`web-scraper-to-csv`](./web-scraper-to-csv) — listing HTML → clean, deduplicated CSV
+
+**Integration & backend reliability**
+- [`resilient-api-client`](./resilient-api-client) — REST wrapper: retries, rate limits, caching, pagination
+- [`slack-notifier`](./slack-notifier) — monitoring events → color-coded Slack/Discord alerts
+- [`stripe-subscription-sync`](./stripe-subscription-sync) — Stripe webhooks → idempotent local subscription state
+- [`stripe-webhook-handler`](./stripe-webhook-handler) — FastAPI webhook receiver: verified, replay-protected, idempotent
+
+**Security**
+- [`security-config-audit`](./security-config-audit) — repo scan for leaked secrets + misconfigs; fails the build on a critical
+
+---
 
 🌐 [clira.dev](https://clira.dev) · ✉️ peter@clira.dev

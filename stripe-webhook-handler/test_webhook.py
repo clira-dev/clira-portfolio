@@ -51,10 +51,8 @@ def _sign(payload: bytes, secret: str, timestamp: int | None = None) -> str:
     """Build a valid ``t=...,v1=...`` Stripe-Signature header for a body."""
     if timestamp is None:
         timestamp = int(time.time())
-    signed_payload = f"{timestamp}.".encode("utf-8") + payload
-    signature = hmac.new(
-        secret.encode("utf-8"), signed_payload, hashlib.sha256
-    ).hexdigest()
+    signed_payload = f"{timestamp}.".encode() + payload
+    signature = hmac.new(secret.encode("utf-8"), signed_payload, hashlib.sha256).hexdigest()
     return f"t={timestamp},v1={signature}"
 
 

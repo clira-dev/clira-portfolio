@@ -91,15 +91,12 @@ class AnthropicClient(LLMClient):
             import anthropic
         except ImportError as exc:
             raise RuntimeError(
-                "anthropic package is required for AnthropicClient; "
-                "pip install anthropic"
+                "anthropic package is required for AnthropicClient; pip install anthropic"
             ) from exc
 
         key = api_key if api_key is not None else os.environ.get(ANTHROPIC_API_KEY_ENV)
         if not key:
-            raise ValueError(
-                f"{ANTHROPIC_API_KEY_ENV} is not set; cannot call Anthropic API."
-            )
+            raise ValueError(f"{ANTHROPIC_API_KEY_ENV} is not set; cannot call Anthropic API.")
 
         self._client = anthropic.Anthropic(api_key=key)
         self._model = model
@@ -451,8 +448,7 @@ def validate_invoice(data: dict[str, Any]) -> dict[str, Any]:
                     code="SUBTOTAL_MISMATCH",
                     severity=SEVERITY_ERROR,
                     message=(
-                        f"Line items sum ({line_sum:.2f}) does not match "
-                        f"subtotal ({subtotal:.2f})"
+                        f"Line items sum ({line_sum:.2f}) does not match subtotal ({subtotal:.2f})"
                     ),
                 )
             )
@@ -467,17 +463,14 @@ def validate_invoice(data: dict[str, Any]) -> dict[str, Any]:
                     code="TOTAL_MISMATCH",
                     severity=SEVERITY_ERROR,
                     message=(
-                        f"subtotal+tax ({expected_total:.2f}) does not match "
-                        f"total ({total:.2f})"
+                        f"subtotal+tax ({expected_total:.2f}) does not match total ({total:.2f})"
                     ),
                 )
             )
     elif subtotal is not None and total is not None and tax is None:
         total_ok = abs(subtotal - total) <= TOTAL_TOLERANCE
         if not total_ok:
-            warnings.append(
-                f"subtotal ({subtotal:.2f}) != total ({total:.2f}) with no tax field"
-            )
+            warnings.append(f"subtotal ({subtotal:.2f}) != total ({total:.2f}) with no tax field")
 
     invoice_date = data.get("invoice_date")
     due_date = data.get("due_date")
@@ -486,9 +479,7 @@ def validate_invoice(data: dict[str, Any]) -> dict[str, Any]:
             ExceptionItem(
                 code="DUE_BEFORE_INVOICE",
                 severity=SEVERITY_WARNING,
-                message=(
-                    f"due_date ({due_date}) is before invoice_date ({invoice_date})"
-                ),
+                message=(f"due_date ({due_date}) is before invoice_date ({invoice_date})"),
             )
         )
 
@@ -501,9 +492,7 @@ def validate_invoice(data: dict[str, Any]) -> dict[str, Any]:
             )
         )
 
-    fields_present = sum(
-        1 for k in REQUIRED_FIELDS if data.get(k) not in (None, "")
-    )
+    fields_present = sum(1 for k in REQUIRED_FIELDS if data.get(k) not in (None, ""))
 
     blocking_errors = [e for e in exceptions if e.severity == SEVERITY_ERROR]
 
@@ -539,11 +528,7 @@ def compute_confidence(data: dict[str, Any], validation: dict[str, Any]) -> dict
         "overall": overall,
         "fields_score": round(fields_score, 3),
         "validation_score": round(validation_score, 3),
-        "level": (
-            "high" if overall >= 0.85
-            else "medium" if overall >= 0.6
-            else "low"
-        ),
+        "level": ("high" if overall >= 0.85 else "medium" if overall >= 0.6 else "low"),
     }
 
 

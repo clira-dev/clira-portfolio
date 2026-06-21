@@ -1,11 +1,13 @@
 # AI Meeting Notes & Action Items
 
-A small, production-minded Python tool that turns raw meeting transcripts into
-structured summaries, decisions, and action items — with owner and due-date
-fields — using an LLM, defensive JSON parsing, and a shareable markdown brief.
+**Turns an hour-long transcript into a one-page brief plus a task table where
+every action item carries an owner, an ISO due date, and a priority — `pytest`
+green offline, no API key.** This is the delivery template for the gig: *"use AI
+to process meeting recordings/transcripts and extract action items."*
 
-It is the reusable delivery template for the common freelance gig: *"use AI to
-process meeting recordings/transcripts and extract action items."*
+It turns raw meeting transcripts into structured summaries, decisions, and action
+items using an LLM, with defensive JSON parsing and a shareable markdown brief
+rendered deterministically (no second model call).
 
 ---
 
@@ -49,8 +51,9 @@ python meeting_notes.py sample_transcript.txt
 python meeting_notes.py sample_transcript.txt --output-dir output
 ```
 
-Without `ANTHROPIC_API_KEY`, the CLI uses `StubClient` and prints the
-deterministic sample output — useful for demos and CI.
+Without `ANTHROPIC_API_KEY`, the CLI uses `StubClient` (a reference
+implementation of the `LLMClient` interface) and prints deterministic sample
+output — so the run is reproducible offline and in CI.
 
 ### Run the tests (offline — no API key or network)
 
@@ -97,8 +100,8 @@ ai-meeting-notes-actions/
 
 - **`LLMClient`** — pluggable interface; swap `AnthropicClient` for OpenAI,
   a local model, or a mock in tests.
-- **`StubClient`** — returns fixed JSON for the bundled sample so tests and
-  portfolio demos never need network access.
+- **`StubClient`** — a reference implementation that returns fixed JSON for the
+  bundled sample so tests and a local run never need network access.
 - **`render_markdown_brief`** — deterministic markdown from normalized JSON;
   no second LLM call required.
 - **Repair path** — heuristic fixes (trailing commas, fence stripping) first;
@@ -123,4 +126,4 @@ table ready to paste into your team's wiki.
 
 ---
 
-Built by [clira](https://clira.dev) — AI delivery for teams that need production-quality code, not demos.
+Built by [clira](https://clira.dev) — meeting notes that ship with owners and due dates.

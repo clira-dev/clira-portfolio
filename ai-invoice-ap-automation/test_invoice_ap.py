@@ -8,7 +8,6 @@ All tests use StubClient or small test doubles — no API key or network require
 from __future__ import annotations
 
 import pytest
-
 from invoice_ap import (
     APPROVAL_APPROVED,
     APPROVAL_REJECTED,
@@ -25,7 +24,6 @@ from invoice_ap import (
     process_invoice,
     validate_invoice,
 )
-
 
 SAMPLE_INVOICE_PATH = "sample_invoice.txt"
 
@@ -102,9 +100,7 @@ def test_validation_flags_missing_required_fields():
 
     assert validation["has_blocking_errors"] is True
     assert validation["fields_present"] == 0
-    missing = [
-        e for e in validation["exceptions"] if e["code"] == "MISSING_REQUIRED_FIELD"
-    ]
+    missing = [e for e in validation["exceptions"] if e["code"] == "MISSING_REQUIRED_FIELD"]
     assert len(missing) >= 6
 
 

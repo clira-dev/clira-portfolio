@@ -1,12 +1,15 @@
 # AI Support Ticket Triage
 
-A small, production-minded Python tool that classifies and prioritizes support
-tickets and emails — assigning category, urgency, and sentiment — then drafts a
-suggested customer reply using an LLM, with defensive JSON parsing and schema
-validation so bad model output never breaks your queue.
+**Every inbound ticket comes out tagged (category, urgency, sentiment, priority
+score), routed to a team with an SLA, and pre-loaded with a draft reply — schema
+validation means bad model output never breaks the queue. `pytest` green offline,
+no API key.** This is the delivery template for the gig: *"use AI to triage
+support tickets and draft first responses."*
 
-It is the reusable delivery template for the common freelance gig: *"use AI to
-triage support tickets and draft first responses."*
+It classifies and prioritizes support tickets and emails, then drafts a suggested
+customer reply using an LLM, with defensive JSON parsing and schema validation so
+a malformed model response degrades to a low-confidence result instead of a
+crash.
 
 ---
 
@@ -46,8 +49,9 @@ export ANTHROPIC_API_KEY="sk-ant-..."
 python triage.py sample_ticket.txt
 ```
 
-Without `ANTHROPIC_API_KEY`, the CLI uses `StubClient` and prints the
-deterministic sample output — useful for demos and CI.
+Without `ANTHROPIC_API_KEY`, the CLI uses `StubClient` (a reference
+implementation of the `LLMClient` interface) and prints deterministic sample
+output — so the run is reproducible offline and in CI.
 
 ### Run the tests (offline — no API key or network)
 
@@ -92,8 +96,8 @@ ai-support-triage/
 
 - **`LLMClient`** — pluggable interface; swap `AnthropicClient` for OpenAI,
   a local model, or a mock in tests.
-- **`StubClient`** — returns fixed JSON for the bundled sample so tests and
-  portfolio demos never need network access.
+- **`StubClient`** — a reference implementation that returns fixed JSON for the
+  bundled sample so tests and a local run never need network access.
 - **Repair path** — heuristic fixes (trailing commas, fence stripping) first;
   one LLM repair call if still unparseable.
 - **Never crashes on bad input** — empty text, garbage JSON, and API errors
@@ -114,4 +118,4 @@ escalation.
 
 ---
 
-Built by [clira](https://clira.dev) — AI delivery for teams that need production-quality code, not demos.
+Built by [clira](https://clira.dev) — triage that routes, scores, and drafts the reply.

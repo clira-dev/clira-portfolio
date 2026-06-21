@@ -1,12 +1,15 @@
 # AI Invoice AP Automation
 
-A small, production-minded Python tool that automates accounts-payable intake:
-messy vendor invoice text is extracted with an LLM, validated for arithmetic
-and required AP fields, then emitted as an approval-ready payment record plus
-a structured exceptions report for anything that needs human review.
+**Catches the total mismatch before you pay it: messy vendor invoices come out
+as an approval-ready payment record plus a coded exceptions report, with
+`subtotal + tax ≈ total` enforced to the cent — `pytest` green offline, no API
+key.** This is the delivery template for the gig: *"use AI to automate invoice
+processing and AP approval workflows."*
 
-It is the reusable delivery template for the common freelance gig: *"use AI to
-automate invoice processing and AP approval workflows."*
+It automates accounts-payable intake — invoice text is extracted with an LLM,
+validated for arithmetic and required AP fields, then emitted as an
+`approved_for_payment` / `needs_review` / `rejected` record alongside a
+structured exceptions report for anything a human must see.
 
 ---
 
@@ -47,8 +50,9 @@ export ANTHROPIC_API_KEY="DEMO-PLACEHOLDER"
 python invoice_ap.py sample_invoice.txt
 ```
 
-Without `ANTHROPIC_API_KEY`, the CLI uses `StubClient` and prints the
-deterministic sample output — useful for demos and CI.
+Without `ANTHROPIC_API_KEY`, the CLI uses `StubClient` (a reference
+implementation of the `LLMClient` interface) and prints deterministic sample
+output — so the run is reproducible offline and in CI.
 
 ### Run the tests (offline — no API key or network)
 
@@ -94,8 +98,8 @@ ai-invoice-ap-automation/
 
 - **`LLMClient`** — pluggable interface; swap `AnthropicClient` for another
   provider or a mock in tests.
-- **`StubClient`** — returns fixed JSON keyed on invoice markers so tests and
-  portfolio demos never need network access.
+- **`StubClient`** — a reference implementation that returns fixed JSON keyed on
+  invoice markers so tests and a local run never need network access.
 - **Two-artifact output** — `approval_record` for payment systems;
   `exceptions_report` for exception queues and audit trails.
 - **Never crashes on bad input** — empty text degrades to null-filled extraction
@@ -116,4 +120,4 @@ validation passes.
 
 ---
 
-Built by [clira](https://clira.dev) — AI delivery for teams that need production-quality code, not demos.
+Built by [clira](https://clira.dev) — AP automation that validates the money before it moves.

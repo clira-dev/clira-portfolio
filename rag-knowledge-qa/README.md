@@ -1,11 +1,15 @@
 # RAG Knowledge Q&A
 
-A small, production-minded Python pipeline that indexes a folder of Markdown and
-plain-text documents, retrieves the most relevant chunks, and answers questions
-with citations using an LLM.
+**Answers questions over your docs with traceable citations — every answer
+carries the source file, chunk id, excerpt, and similarity score, so it can be
+audited before it reaches a customer. `pytest` green offline, no API key.** This
+is the delivery template for the gig: *"build a RAG over our docs so the team can
+ask questions and get cited answers."*
 
-It is the reusable delivery template for the common freelance gig: *"build a
-mini RAG over our docs so the team can ask questions and get cited answers."*
+It indexes a folder of Markdown and plain-text documents, retrieves the most
+relevant chunks by cosine similarity, and answers questions with an LLM — with a
+deterministic offline embedder and client so the test suite never touches the
+network.
 
 ---
 
@@ -17,7 +21,7 @@ the tool:
 1. **Loads and chunks documents** — splits on paragraphs with configurable
    size and overlap so long pages are searchable.
 2. **Embeds chunks** — uses a deterministic hash-based embedder for offline
-   demos and tests (swap in a hosted embedding API in production).
+   offline runs and tests (swap in a hosted embedding API in production).
 3. **Retrieves top-k** — ranks chunks by cosine similarity to the question.
 4. **Generates a grounded answer** — `AnthropicClient` (Claude) in production,
    or a deterministic `StubClient` when no API key is set.
@@ -41,8 +45,9 @@ export ANTHROPIC_API_KEY="sk-ant-..."
 python rag_qa.py sample_docs "What is the refund policy?"
 ```
 
-Without `ANTHROPIC_API_KEY`, the CLI uses `StubClient` and prints a
-deterministic sample answer — useful for demos and CI.
+Without `ANTHROPIC_API_KEY`, the CLI uses `StubClient` (a reference
+implementation of the `LLMClient` interface) and prints a deterministic sample
+answer — so the run is reproducible offline and in CI.
 
 ### Run the tests (offline — no API key or network)
 
@@ -88,12 +93,13 @@ rag-knowledge-qa/
 
 ## Architecture notes
 
-- **`Embedder`** — pluggable interface; `HashEmbedder` is deterministic and
-  needs no network. Replace with Voyage, OpenAI, or a local model in production.
+- **`Embedder`** — pluggable interface; `HashEmbedder` is a deterministic
+  reference implementation that needs no network. Replace with Voyage, OpenAI, or
+  a local model in production.
 - **`LLMClient`** — swap `AnthropicClient` for another provider or a mock in
   tests.
-- **`StubClient`** — returns fixed answers for the bundled sample questions so
-  tests and portfolio demos never need network access.
+- **`StubClient`** — a reference implementation that returns fixed answers for
+  the bundled sample questions so tests and a local run never need network access.
 - **Citations first** — every answer includes structured citations with source
   paths and similarity scores for auditability.
 
@@ -111,4 +117,4 @@ with retrieved chunk scores and excerpts.
 
 ---
 
-Built by [clira](https://clira.dev) — AI delivery for teams that need production-quality code, not demos.
+Built by [clira](https://clira.dev) — RAG that cites its sources so answers can be audited.

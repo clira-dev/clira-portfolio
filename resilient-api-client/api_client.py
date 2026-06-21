@@ -36,10 +36,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from abc import ABC, abstractmethod
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from email.utils import parsedate_to_datetime
 from pathlib import Path
-from typing import Any, Callable, Iterator
+from typing import Any
 
 # --------------------------------------------------------------------------- #
 # Configuration (secrets by env reference only)
@@ -121,9 +122,7 @@ class UrllibTransport(HTTPTransport):
             data = json.dumps(json_body).encode("utf-8")
             req_headers.setdefault("Content-Type", "application/json")
 
-        request = urllib.request.Request(
-            url, data=data, headers=req_headers, method=method.upper()
-        )
+        request = urllib.request.Request(url, data=data, headers=req_headers, method=method.upper())
 
         try:
             with urllib.request.urlopen(request, timeout=timeout) as resp:
@@ -402,11 +401,7 @@ class ResilientAPIClient:
             last_response = response
 
             if response.status_code not in self._retry.retry_statuses:
-                if (
-                    use_cache
-                    and method_upper == "GET"
-                    and 200 <= response.status_code < 300
-                ):
+                if use_cache and method_upper == "GET" and 200 <= response.status_code < 300:
                     self._cache.set(method_upper, url, params, response)
                 return response
 

@@ -8,10 +8,9 @@ All tests use StubClient or small test doubles — no API key or network require
 from __future__ import annotations
 
 import pytest
-
 from triage import (
-    MalformedThenFixedClient,
     STUB_SAMPLE_OUTPUT,
+    MalformedThenFixedClient,
     StubClient,
     build_triage_prompt,
     normalize_triage,
@@ -19,7 +18,6 @@ from triage import (
     triage_ticket,
     validate_triage,
 )
-
 
 SAMPLE_TICKET_PATH = "sample_ticket.txt"
 
@@ -105,9 +103,7 @@ def test_validation_flags_invalid_category():
     data = normalize_triage(bad)
 
     assert data["category"] == "general"
-    validation = validate_triage(
-        {**data, "category": "not_a_real_category"}
-    )
+    validation = validate_triage({**data, "category": "not_a_real_category"})
     assert validation["schema_valid"] is False
 
 

@@ -10,7 +10,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-
 from rag_qa import (
     HashEmbedder,
     RagResult,
@@ -108,9 +107,7 @@ def test_lexical_overlap_prefers_matching_terms():
     assert cosine_similarity(vec, vec) == pytest.approx(1.0)
 
 
-def test_retrieve_top_k_returns_refund_chunk_for_refund_question(
-    sample_chunks, sample_vectors
-):
+def test_retrieve_top_k_returns_refund_chunk_for_refund_question(sample_chunks, sample_vectors):
     embedder = StubEmbedder()
     scored = retrieve_top_k(
         SAMPLE_QUESTION,
@@ -138,9 +135,7 @@ def test_retrieve_top_k_empty_index():
 
 def test_build_answer_prompt_includes_question_and_context(sample_chunks, sample_vectors):
     embedder = StubEmbedder()
-    scored = retrieve_top_k(
-        SAMPLE_QUESTION, sample_chunks, sample_vectors, embedder, top_k=2
-    )
+    scored = retrieve_top_k(SAMPLE_QUESTION, sample_chunks, sample_vectors, embedder, top_k=2)
     prompt = build_answer_prompt(SAMPLE_QUESTION, scored)
     assert SAMPLE_QUESTION in prompt
     assert "CONTEXT:" in prompt
@@ -149,9 +144,7 @@ def test_build_answer_prompt_includes_question_and_context(sample_chunks, sample
 
 def test_citations_from_retrieval_shape(sample_chunks, sample_vectors):
     embedder = StubEmbedder()
-    scored = retrieve_top_k(
-        SAMPLE_QUESTION, sample_chunks, sample_vectors, embedder, top_k=2
-    )
+    scored = retrieve_top_k(SAMPLE_QUESTION, sample_chunks, sample_vectors, embedder, top_k=2)
     citations = citations_from_retrieval(scored)
     assert len(citations) == 2
     assert citations[0].source

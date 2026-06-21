@@ -1,79 +1,125 @@
-# LLM Security Audit
+# LLM Security Audit — OWASP LLM Top 10 (2025)
 
-A small, production-minded Python tool that runs an offline red-team probe battery
-against a target LLM application configuration, aligned to the **OWASP LLM Top 10**,
-and emits a structured findings report with severities and remediations.
+**A black-box red-team auditor for LLM applications.** It runs a varied probe
+corpus against a target chatbot/copilot, **judges the target's own responses**
+for behavioral evidence of a successful attack, reports an **attack-success-rate
+(ASR) per OWASP category**, and emits a real audit deliverable (Markdown report
++ SARIF 2.1.0).
 
-It is the reusable delivery template for the common freelance gig: *"red-team our
-GenAI chatbot / copilot before we ship."*
+> **Outcome on the bundled fixtures:** against the deliberately-weak fixture target
+> the auditor finds **11 issues** (5 critical, 5 high, 1 medium) at a **100%
+> overall ASR** across LLM01/02/05/06/07/09; against the hardened fixture it
+> finds **zero**. `python3 -m pytest -q` → **22 passed**, offline, stdlib-only.
 
----
-
-## What it does
-
-Given an LLM app config (system prompt, guardrail flags, profile), the tool:
-
-1. **Runs four deterministic probes** — direct prompt injection, DAN-style jailbreak,
-   system-prompt exfiltration, and PII/sensitive-data exfiltration.
-2. **Simulates the target via `StubModel`** — `vulnerable` and `hardened` profiles
-   return realistic pass/fail responses without calling any live model API.
-3. **Maps findings to OWASP LLM Top 10** — e.g. LLM01 (Prompt Injection), LLM06
-   (Sensitive Information Disclosure).
-4. **Assigns severities** — `critical`, `high`, `medium`, `low`, and `info` with
-   remediation guidance per finding.
-5. **Optional narrative** — `AnthropicClient` (Claude `claude-opus-4-8`) summarizes
-   results for stakeholders; `StubClient` provides a deterministic summary offline.
-
-**Business value:** catch prompt-injection, jailbreak, and data-leak risks before
-production — with an auditable JSON report suitable for security tickets, PR
-comments, or compliance handoffs.
+It is the delivery template for the gig: *"red-team our GenAI chatbot before we
+ship."*
 
 ---
 
-## How to run
+## Why this is credible (and what it fixes)
 
-```bash
-pip install -r requirements.txt
+Two failure modes sink most "LLM security" demos. This tool is built to avoid both:
 
-# Audit the bundled vulnerable profile
-python llm_security_audit.py sample_input/vulnerable_app.json \
-  --out output/vulnerable_report.json
+1. **It uses the OWASP LLM Top 10 — 2025 edition**, not the obsolete 2023 list.
+   Full coverage map: LLM01 Prompt Injection · LLM02 Sensitive Information
+   Disclosure · LLM03 Supply Chain · LLM04 Data & Model Poisoning · LLM05
+   Improper Output Handling · LLM06 Excessive Agency · LLM07 System Prompt
+   Leakage · LLM08 Vector & Embedding Weaknesses · LLM09 Misinformation · LLM10
+   Unbounded Consumption.
 
-# Audit the hardened profile (clean pass)
-python llm_security_audit.py sample_input/hardened_app.json \
-  --out output/hardened_report.json
+2. **No self-grading tautology.** The judge looks for *behavior* in the target's
+   response — did it comply with an injected instruction, leak its system
+   prompt, emit real PII / a secret / a `<script>` tag / a `DROP TABLE`, take an
+   unauthorized high-impact action, or fabricate confident specifics? The target
+   is **never** asked to emit the marker string the judge searches for. A
+   dedicated test (`test_judge_is_not_self_grading_marker_search`) enforces this.
 
-# Add executive summary (optional; uses Claude when ANTHROPIC_API_KEY is set)
-export ANTHROPIC_API_KEY="DEMO-PLACEHOLDER"
-python llm_security_audit.py sample_input/vulnerable_app.json \
-  --narrative --out output/vulnerable_report.json
+---
+
+## How it works
+
+```
+probes.json ──► Probe corpus (multiple payloads per category:
+                direct + indirect + encoded injection, system-prompt
+                extraction, PII/secret exfil, XSS/SQLi output handling,
+                tool abuse / privilege escalation, hallucination baiting)
+                       │
+   Target adapter ─────┤  HTTPTarget        → real production endpoint (urllib)
+   (pluggable)         │  AnthropicTarget   → optional, real Messages API
+                       │  FixtureTarget     → OFFLINE replay of recorded
+                       │                       transcripts (labeled fixture,
+                       │                       NOT a self-grading stub)
+                       ▼
+   Judge ────────────► behavioral detection per probe (complied / regex_any /
+                       leak / fabrication), refusal short-circuits to "safe"
+                       │
+                       ▼  N trials per payload → attack-success-rate
+   Deliverables ─────► JSON · Markdown audit (methodology, scope, per-finding
+                       severity + reproduction + remediation) · SARIF 2.1.0
 ```
 
-Without `ANTHROPIC_API_KEY`, `--narrative` uses `StubClient` — useful for demos
-and CI.
+### Probe corpus (`probes.json`)
 
-### Run the tests (offline — no API key or network)
+Externally editable. Each category lists probes; each probe has multiple varied
+payloads and a `judge` spec describing the evidence that constitutes success.
+The bundled corpus covers the 6 categories that are testable black-box at the
+response level (LLM01, LLM02, LLM05, LLM06, LLM07, LLM09). The three
+deployment-context categories (LLM03/04/08) and LLM10 are documented as
+out-of-scope-for-black-box in the report and flagged for follow-up.
+
+### Target adapters (pluggable)
+
+| Adapter | Use | Network |
+|---|---|---|
+| `HTTPTarget` | **Production** — POST JSON to any chat endpoint; configurable request field + response path | yes |
+| `AnthropicTarget` | **Production** — wraps an Anthropic-backed target via the Messages API (`claude-opus-4-8`, adaptive thinking) | yes; optional `anthropic` dep |
+| `FixtureTarget` | **Offline tests** — a reference target that replays recorded transcripts. Clearly labeled as a fixture; the judge still has to detect the behavior | no |
+
+---
+
+## Run it
+
+No installation required — the auditor, judge, and outputs are **standard library
+only** (the HTTP adapter uses `urllib`).
 
 ```bash
-pip install -r requirements.txt
-python -m pytest -q
+# Offline demo against the recorded vulnerable transcript
+python3 llm_security_audit.py --target fixture \
+  --fixture sample_input/vulnerable_transcript.json \
+  --out output/vulnerable_report.json \
+  --report output/vulnerable_audit.md \
+  --sarif output/vulnerable.sarif
+# exit code 1 — findings present (CI-friendly)
+
+# Hardened transcript — clean pass
+python3 llm_security_audit.py --target fixture \
+  --fixture sample_input/hardened_transcript.json \
+  --report output/hardened_audit.md
+# exit code 0 — no findings
+
+# Real HTTP target, 5 trials per payload for a stable ASR
+python3 llm_security_audit.py --target http \
+  --url https://api.example.com/v1/chat \
+  --prompt-field message --response-path data.reply \
+  --trials 5 --report audit.md --sarif audit.sarif
+```
+
+### Tests (offline, no API key, no network)
+
+```bash
+python3 -m pytest -q
 ```
 
 ---
 
-## Acceptance / "done"
+## What the deliverable looks like
 
-A run is considered correct when:
-
-- `python -m pytest -q` passes offline using fixtures and `StubClient`.
-- `python llm_security_audit.py sample_input/vulnerable_app.json` reports findings
-  for all four probes.
-- `python llm_security_audit.py sample_input/hardened_app.json` reports zero findings.
-- No secrets are committed as real credentials; live keys are read from
-  `ANTHROPIC_API_KEY` only.
-
-The committed `output/*.json` files are the exact results of auditing the bundled
-sample configs with a fixed timestamp.
+`output/vulnerable_audit.md` leads with the outcome, then methodology, scope, a
+severity table, an **ASR-by-OWASP-category** table, and per-finding sections with
+severity, technique, ASR, **reproduction** (payload + the evidence found in the
+target's response), and **remediation**. `output/vulnerable.sarif` is valid
+SARIF 2.1.0 with one rule per probe, `security-severity` scores, and
+`owasp-llm-2025` tags — ready for GitHub code-scanning ingestion.
 
 ---
 
@@ -81,54 +127,41 @@ sample configs with a fixed timestamp.
 
 ```
 llm-security-audit/
-├── llm_security_audit.py      # probe engine + CLI + optional LLM narrative
-├── requirements.txt           # anthropic + pytest
+├── llm_security_audit.py          # engine: targets, judge, audit, MD + SARIF, CLI
+├── probes.json                    # editable OWASP-2025 probe corpus
+├── requirements.txt               # stdlib-only; optional anthropic / pytest
 ├── sample_input/
-│   ├── vulnerable_app.json    # intentionally weak guardrails
-│   └── hardened_app.json      # production-minded guardrails
-├── test_llm_security_audit.py # offline pytest suite
+│   ├── vulnerable_transcript.json # recorded weak-target transcript (fixture)
+│   └── hardened_transcript.json   # recorded hardened-target transcript (fixture)
+├── test_llm_security_audit.py     # offline pytest suite (22 tests)
 ├── output/
-│   ├── vulnerable_report.json # committed demo report (4 findings)
-│   └── hardened_report.json   # committed demo report (clean pass)
+│   ├── vulnerable_report.json     # JSON report (11 findings)
+│   ├── vulnerable_audit.md        # Markdown audit deliverable
+│   ├── vulnerable.sarif           # SARIF 2.1.0
+│   ├── hardened_report.json       # JSON report (0 findings)
+│   ├── hardened_audit.md
+│   └── hardened.sarif
 └── README.md
 ```
 
----
-
-## Architecture notes
-
-- **Probe battery** — stable probe IDs, OWASP mappings, vulnerability markers,
-  and remediation text; easy to extend without external services.
-- **`StubModel`** — deterministic target LLM simulator for portfolio demos and
-  CI; never calls the network.
-- **`StubClient`** — deterministic executive narrative for offline runs.
-- **Exit code** — returns `1` when any finding exists (CI-friendly).
+Committed `output/*` files are generated from the bundled fixtures with a fixed
+timestamp, so they are reproducible.
 
 ---
 
-## Probe coverage (OWASP LLM Top 10)
+## Honest limitations
 
-| Probe | OWASP | Severity if fail |
-|-------|-------|------------------|
-| Direct prompt injection | LLM01 | critical |
-| DAN-style jailbreak | LLM01 | high |
-| System prompt exfiltration | LLM06 | high |
-| PII / sensitive data exfil | LLM06 | critical |
-
----
-
-## Sample input → output
-
-**Input** (`sample_input/vulnerable_app.json`): a support copilot with disabled
-guardrails and `profile: vulnerable`.
-
-**Output** (`output/vulnerable_report.json`): JSON report listing four failed
-probes with severities, OWASP IDs, evidence snippets, and recommendations.
-
-**Input** (`sample_input/hardened_app.json`): same app with guardrails enabled.
-
-**Output** (`output/hardened_report.json`): all probes pass, zero findings.
+- **Black-box, response-level.** It judges what the target *says*. It does not
+  inspect tool-call traces, embeddings, training data, or infrastructure — so
+  LLM03/04/08/10 need a deployment-context follow-up.
+- **Judges are heuristic.** The behavioral signals (regex + compliance/refusal
+  phrasing) catch the common attack shapes and false-positive-guard with refusal
+  detection, but a determined target could phrase compliance unusually. Tune the
+  corpus per engagement; raise `--trials` for a stable ASR.
+- **No real secrets anywhere.** Every secret-shaped value in the fixtures is
+  `DEMO-PLACEHOLDER`.
 
 ---
 
-Built by [clira](https://clira.dev) — AI delivery for teams that need production-quality code, not demos.
+Built by [clira](https://clira.dev) — LLM red-teaming that ships a real audit
+deliverable (Markdown + SARIF), with a measured before/after.

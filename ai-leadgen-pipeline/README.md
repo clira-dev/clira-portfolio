@@ -1,13 +1,16 @@
 # AI Lead-Gen Pipeline
 
-A small, production-minded Python tool that reads raw B2B lead data (company,
-website, research notes), enriches each row with structured fields, and
-generates personalized cold-outreach drafts via an LLM — with defensive JSON
-parsing, field normalization, and deterministic offline stubs for CI and
-portfolio demos.
+**Turns raw scraped company data into ranked leads with a personalized email,
+subject line, and LinkedIn opener per row — enrichment and priority scoring run
+before any LLM call, `pytest` green offline, no API key.** This is the delivery
+template for the gig: *"build an AI pipeline that turns scraped company data into
+personalized outreach at scale."*
 
-It is the reusable delivery template for the common freelance gig: *"build an AI
-pipeline that turns scraped company data into personalized outreach at scale."*
+It reads raw B2B lead data (company, website, research notes), enriches each row
+with structured fields (domain, industry, employee band, tech signals, priority
+score), then generates personalized cold-outreach drafts via an LLM — with
+defensive JSON parsing, field normalization, and a deterministic offline client
+so the test suite never touches the network.
 
 ---
 
@@ -45,8 +48,9 @@ export ANTHROPIC_API_KEY="DEMO-PLACEHOLDER"
 python leadgen.py sample_leads.csv --output output/leads_with_drafts.csv
 ```
 
-Without `ANTHROPIC_API_KEY`, the CLI uses `StubClient` and writes deterministic
-sample output — useful for demos and CI.
+Without `ANTHROPIC_API_KEY`, the CLI uses `StubClient` (a reference
+implementation of the `LLMClient` interface) and writes deterministic sample
+output — so the run is reproducible offline and in CI.
 
 ### Run the tests (offline — no API key or network)
 
@@ -90,8 +94,8 @@ ai-leadgen-pipeline/
 
 - **`LLMClient`** — pluggable interface; swap `AnthropicClient` for another
   provider or a mock in tests.
-- **`StubClient`** — returns fixed JSON per lead ID so tests and portfolio demos
-  never need network access.
+- **`StubClient`** — a reference implementation that returns fixed JSON per lead
+  ID so tests and a local run never need network access.
 - **Rule-based enrichment** — stdlib-only parsing for domain, industry, tech
   signals, and priority scoring before the LLM call.
 - **Template-driven prompts** — pass `--template` for client-specific voice
@@ -145,4 +149,4 @@ fields and personalized outreach drafts generated from the stub payloads.
 
 ---
 
-Built by [clira](https://clira.dev) — AI delivery for teams that need production-quality code, not demos.
+Built by [clira](https://clira.dev) — outreach pipelines that rank before they write.

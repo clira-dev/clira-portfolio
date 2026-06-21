@@ -3,7 +3,21 @@
 
 Ingests incoming order emails or free-text purchase requests, uses an LLM to
 extract and validate structured order data, then creates or updates CRM records
-via a REST API client with idempotency keys and defensive error handling.
+via a REST API client with content-addressed idempotency keys, transport-aware
+retries, structured logging, and defensive error handling.
+
+Design highlights
+-----------------
+* **Content-addressed idempotency** — the key hashes the *full normalized order
+  payload*, not just ``order_id|email``. A duplicate forward of the same PO is a
+  safe replay; a corrected re-send (changed quantity, price, address…) produces a
+  *different* key, so the correction is never silently swallowed as a replay.
+* **Transport-aware retries** — both HTTP 5xx responses *and* transport-level
+  failures (connection reset, DNS error, read timeout) are retried with
+  exponential backoff + jitter, bounded by a max-attempts budget and a wall-clock
+  deadline.
+* **Typed errors + structured logging** — every retry, give-up, and replay is
+  logged as a structured event; failures surface as typed exceptions.
 
 Usage
 -----
@@ -13,20 +27,25 @@ Usage
 
     python integration.py sample_incoming_order.txt
 
-Dependencies: anthropic SDK + Python standard library.
+Dependencies: Python standard library only. (The optional ``anthropic`` SDK is
+imported lazily and only required if you actually use ``AnthropicClient``.)
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
+import random
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -43,10 +62,41 @@ DEFAULT_MODEL = "claude-opus-4-8"
 VALID_RECORD_ACTIONS = frozenset({"create", "update"})
 VALID_CURRENCIES = frozenset({"USD", "EUR", "GBP", "CAD", "AUD"})
 
+# HTTP statuses that are safe to retry (server-side, transient).
+RETRYABLE_STATUS = frozenset({502, 503, 504, 429})
+
 _STUB_MARKER = "ORD-2025-7841"
 
 _FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.DOTALL | re.IGNORECASE)
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+logger = logging.getLogger("erp_crm_integration")
+
+
+# --------------------------------------------------------------------------- #
+# Typed errors
+# --------------------------------------------------------------------------- #
+
+
+class IntegrationError(Exception):
+    """Base class for all integration errors."""
+
+
+class TransportError(IntegrationError):
+    """A transport-level failure (connection reset, DNS error, timeout).
+
+    Distinct from an HTTP error response: here we never reached a complete
+    HTTP round-trip, so a retry is generally safe for idempotent requests.
+    """
+
+
+class RetryBudgetExceeded(IntegrationError):
+    """All retry attempts (or the deadline) were exhausted before success."""
+
+    def __init__(self, message: str, *, attempts: int, last_status: int | None) -> None:
+        super().__init__(message)
+        self.attempts = attempts
+        self.last_status = last_status
 
 
 # --------------------------------------------------------------------------- #
@@ -73,22 +123,19 @@ class AnthropicClient(LLMClient):
     ) -> None:
         try:
             import anthropic
-        except ImportError as exc:
+        except ImportError as exc:  # pragma: no cover - exercised only with the SDK
             raise RuntimeError(
-                "anthropic package is required for AnthropicClient; "
-                "pip install anthropic"
+                "anthropic package is required for AnthropicClient; pip install anthropic"
             ) from exc
 
         key = api_key if api_key is not None else os.environ.get(ANTHROPIC_API_KEY_ENV)
         if not key:
-            raise ValueError(
-                f"{ANTHROPIC_API_KEY_ENV} is not set; cannot call Anthropic API."
-            )
+            raise ValueError(f"{ANTHROPIC_API_KEY_ENV} is not set; cannot call Anthropic API.")
 
         self._client = anthropic.Anthropic(api_key=key)
         self._model = model
 
-    def complete(self, prompt: str) -> str:
+    def complete(self, prompt: str) -> str:  # pragma: no cover - needs live SDK
         message = self._client.messages.create(
             model=self._model,
             max_tokens=2048,
@@ -210,11 +257,20 @@ class HTTPTransport(ABC):
         headers: dict[str, str] | None = None,
         json_body: Any | None = None,
     ) -> HTTPResponse:
-        """Execute one HTTP round-trip."""
+        """Execute one HTTP round-trip.
+
+        Implementations MUST raise :class:`TransportError` for failures where no
+        complete HTTP response was received (connection reset, DNS failure, read
+        timeout). HTTP error *responses* (4xx/5xx) must be returned as a normal
+        :class:`HTTPResponse`, not raised.
+        """
 
 
 class UrllibTransport(HTTPTransport):
     """Production transport using :mod:`urllib.request`."""
+
+    def __init__(self, *, timeout: float = 30.0) -> None:
+        self._timeout = timeout
 
     def send(
         self,
@@ -230,18 +286,20 @@ class UrllibTransport(HTTPTransport):
             data = json.dumps(json_body).encode("utf-8")
             req_headers.setdefault("Content-Type", "application/json")
 
-        request = urllib.request.Request(
-            url, data=data, headers=req_headers, method=method.upper()
-        )
+        request = urllib.request.Request(url, data=data, headers=req_headers, method=method.upper())
         try:
-            with urllib.request.urlopen(request, timeout=30.0) as resp:
+            with urllib.request.urlopen(request, timeout=self._timeout) as resp:
                 body = resp.read()
                 hdrs = {k.lower(): v for k, v in resp.headers.items()}
                 return HTTPResponse(resp.status, hdrs, body, url)
         except urllib.error.HTTPError as exc:
+            # A complete HTTP response with an error status — NOT a transport error.
             body = exc.read()
             hdrs = {k.lower(): v for k, v in exc.headers.items()} if exc.headers else {}
             return HTTPResponse(exc.code, hdrs, body, url)
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            # No complete round-trip: DNS failure, connection reset, timeout, etc.
+            raise TransportError(f"{method.upper()} {url} failed: {exc}") from exc
 
 
 @dataclass
@@ -250,11 +308,17 @@ class MockCRMStore:
 
     contacts: dict[str, dict[str, Any]] = field(default_factory=dict)
     orders: dict[str, dict[str, Any]] = field(default_factory=dict)
+    # idempotency-key -> stored record (for content-addressed replay).
     idempotency: dict[str, dict[str, Any]] = field(default_factory=dict)
 
 
 class MockCRMTransport(HTTPTransport):
-    """Deterministic mock ERP/CRM REST API — no network required."""
+    """Deterministic mock ERP/CRM REST API — no network required.
+
+    Models a server that honors the ``Idempotency-Key`` header: an identical key
+    replays the stored record; a *different* key for the same ``order_id`` is a
+    conflict (409), because the order already exists with different content.
+    """
 
     def __init__(self, store: MockCRMStore | None = None) -> None:
         self.store = store if store is not None else MockCRMStore()
@@ -302,6 +366,7 @@ class MockCRMTransport(HTTPTransport):
             return self._json_response(422, {"error": "missing_order_id"})
 
         if order_id in self.store.orders:
+            # Same order_id but a different idempotency key => content changed.
             return self._json_response(
                 409,
                 {"error": "order_exists", "order_id": order_id},
@@ -344,12 +409,26 @@ class MockCRMTransport(HTTPTransport):
         return HTTPResponse(status, {"content-type": "application/json"}, body, "")
 
 
-class FailingOnceTransport(HTTPTransport):
-    """Test helper: first call returns 503, then delegates to inner transport."""
+class ScriptedTransport(HTTPTransport):
+    """Test helper: replays a scripted sequence of outcomes, then delegates.
 
-    def __init__(self, inner: HTTPTransport) -> None:
-        self._inner = inner
-        self.fail_count = 0
+    Each scripted step is either:
+      * an ``int`` HTTP status -> returns a synthetic response with that status, or
+      * an ``Exception`` instance -> raised (to simulate a transport failure).
+
+    Once the script is exhausted, calls delegate to *inner* (e.g. a working
+    :class:`MockCRMTransport`). ``attempts`` counts every ``send`` invocation.
+    """
+
+    def __init__(
+        self,
+        script: list[int | Exception],
+        inner: HTTPTransport | None = None,
+    ) -> None:
+        self._script = list(script)
+        self._inner = inner if inner is not None else MockCRMTransport()
+        self.attempts = 0
+        self._step = 0
 
     def send(
         self,
@@ -359,15 +438,64 @@ class FailingOnceTransport(HTTPTransport):
         headers: dict[str, str] | None = None,
         json_body: Any | None = None,
     ) -> HTTPResponse:
-        if self.fail_count == 0:
-            self.fail_count += 1
-            body = json.dumps({"error": "service_unavailable"}).encode("utf-8")
-            return HTTPResponse(503, {"content-type": "application/json"}, body, url)
+        self.attempts += 1
+        if self._step < len(self._script):
+            outcome = self._script[self._step]
+            self._step += 1
+            if isinstance(outcome, Exception):
+                raise outcome
+            body = json.dumps({"error": "scripted", "status": outcome}).encode("utf-8")
+            return HTTPResponse(outcome, {"content-type": "application/json"}, body, url)
         return self._inner.send(method, url, headers=headers, json_body=json_body)
 
 
+# --------------------------------------------------------------------------- #
+# Retry policy
+# --------------------------------------------------------------------------- #
+
+
+@dataclass(frozen=True)
+class RetryPolicy:
+    """Exponential backoff with jitter, bounded by attempts and a deadline.
+
+    ``backoff_seconds(attempt)`` returns the delay *before* the given retry
+    attempt (1-indexed: attempt 1 is the first retry, after the initial try).
+    Delay = min(base * factor**(attempt-1), max_backoff), then full jitter in
+    ``[0, delay]`` is applied. Jitter spreads retries to avoid thundering herds.
+    """
+
+    max_attempts: int = 3  # total tries, including the first
+    base_backoff: float = 0.5
+    factor: float = 2.0
+    max_backoff: float = 8.0
+    deadline_seconds: float = 30.0
+    jitter: bool = True
+
+    def base_delay(self, attempt: int) -> float:
+        """Un-jittered exponential delay for a 1-indexed retry attempt."""
+        if attempt < 1:
+            return 0.0
+        return min(self.base_backoff * (self.factor ** (attempt - 1)), self.max_backoff)
+
+    def backoff_seconds(self, attempt: int, rng: random.Random | None = None) -> float:
+        delay = self.base_delay(attempt)
+        if not self.jitter:
+            return delay
+        r = rng if rng is not None else random
+        return r.uniform(0.0, delay)
+
+
+# --------------------------------------------------------------------------- #
+# CRM client
+# --------------------------------------------------------------------------- #
+
+
 class CRMClient:
-    """Thin REST client for order + contact sync."""
+    """Thin REST client for order + contact sync with robust retries.
+
+    Retries cover BOTH retryable HTTP statuses (5xx/429) and transport errors
+    (connection reset, DNS failure, timeout), bounded by ``RetryPolicy``.
+    """
 
     def __init__(
         self,
@@ -375,12 +503,23 @@ class CRMClient:
         *,
         base_url: str = "https://crm.example.com",
         token: str | None = None,
-        max_retries: int = 2,
+        retry_policy: RetryPolicy | None = None,
+        sleep: Callable[[float], None] = time.sleep,
+        monotonic: Callable[[], float] = time.monotonic,
+        rng: random.Random | None = None,
+        # Backwards-compatible knob: max_retries == max_attempts - 1.
+        max_retries: int | None = None,
     ) -> None:
         self._transport = transport
         self._base_url = base_url.rstrip("/")
         self._token = token
-        self._max_retries = max_retries
+        if retry_policy is None:
+            attempts = (max_retries + 1) if max_retries is not None else 3
+            retry_policy = RetryPolicy(max_attempts=attempts)
+        self._retry = retry_policy
+        self._sleep = sleep
+        self._monotonic = monotonic
+        self._rng = rng
 
     def _url(self, path: str) -> str:
         if not path.startswith("/"):
@@ -403,19 +542,104 @@ class CRMClient:
         json_body: Any | None = None,
         headers: dict[str, str] | None = None,
     ) -> HTTPResponse:
-        last: HTTPResponse | None = None
-        for _ in range(self._max_retries + 1):
-            response = self._transport.send(
-                method,
-                self._url(path),
-                headers=self._headers(headers),
-                json_body=json_body,
-            )
-            last = response
-            if response.status_code not in (503, 502, 504):
+        url = self._url(path)
+        policy = self._retry
+        start = self._monotonic()
+        attempt = 0
+        last_status: int | None = None
+        last_exc: Exception | None = None
+
+        while attempt < policy.max_attempts:
+            attempt += 1
+            try:
+                response = self._transport.send(
+                    method, url, headers=self._headers(headers), json_body=json_body
+                )
+            except TransportError as exc:
+                last_exc = exc
+                last_status = None
+                logger.warning(
+                    "transport_error",
+                    extra={
+                        "event": "transport_error",
+                        "method": method,
+                        "url": url,
+                        "attempt": attempt,
+                        "error": str(exc),
+                    },
+                )
+                if not self._should_retry(attempt, start):
+                    raise RetryBudgetExceeded(
+                        f"{method} {url}: transport failed after {attempt} attempt(s)",
+                        attempts=attempt,
+                        last_status=None,
+                    ) from exc
+                self._wait(attempt)
+                continue
+
+            last_status = response.status_code
+            if response.status_code not in RETRYABLE_STATUS:
+                if attempt > 1:
+                    logger.info(
+                        "request_recovered",
+                        extra={
+                            "event": "request_recovered",
+                            "method": method,
+                            "url": url,
+                            "attempt": attempt,
+                            "status": response.status_code,
+                        },
+                    )
                 return response
-        assert last is not None
-        return last
+
+            logger.warning(
+                "retryable_status",
+                extra={
+                    "event": "retryable_status",
+                    "method": method,
+                    "url": url,
+                    "attempt": attempt,
+                    "status": response.status_code,
+                },
+            )
+            if not self._should_retry(attempt, start):
+                logger.error(
+                    "retry_budget_exceeded",
+                    extra={
+                        "event": "retry_budget_exceeded",
+                        "method": method,
+                        "url": url,
+                        "attempts": attempt,
+                        "status": response.status_code,
+                    },
+                )
+                return response  # surface the last (retryable) response to caller
+            self._wait(attempt)
+
+        # Loop fell through on attempts; reachable only via transport errors that
+        # ran out of attempts without tripping the deadline check above.
+        raise RetryBudgetExceeded(
+            f"{method} {url}: exhausted {policy.max_attempts} attempt(s)",
+            attempts=attempt,
+            last_status=last_status,
+        ) from last_exc
+
+    def _should_retry(self, attempt: int, start: float) -> bool:
+        if attempt >= self._retry.max_attempts:
+            return False
+        elapsed = self._monotonic() - start
+        # Don't sleep past the deadline; budget the next backoff too.
+        next_delay = self._retry.base_delay(attempt)
+        return (elapsed + next_delay) < self._retry.deadline_seconds
+
+    def _wait(self, attempt: int) -> None:
+        delay = self._retry.backoff_seconds(attempt, self._rng)
+        if delay > 0:
+            logger.debug(
+                "retry_backoff",
+                extra={"event": "retry_backoff", "attempt": attempt, "delay": delay},
+            )
+            self._sleep(delay)
 
     def upsert_contact(self, contact: dict[str, Any]) -> HTTPResponse:
         email = str(contact.get("email", "")).strip().lower()
@@ -446,7 +670,11 @@ def default_llm_client() -> LLMClient:
 
 
 def default_crm_client(transport: HTTPTransport | None = None) -> CRMClient:
-    transport = transport if transport is not None else MockCRMTransport()
+    if transport is None:
+        if os.environ.get(CRM_BASE_URL_ENV):
+            transport = UrllibTransport()
+        else:
+            transport = MockCRMTransport()
     base_url = os.environ.get(CRM_BASE_URL_ENV, "https://crm.example.com")
     token = os.environ.get(CRM_TOKEN_ENV)
     return CRMClient(transport, base_url=base_url, token=token)
@@ -508,6 +736,7 @@ def extract_order(text: str, client: LLMClient | None = None) -> dict[str, Any]:
         raw = llm.complete(prompt)
         parsed = _try_parse_json(raw) or {}
     except Exception:
+        logger.exception("extraction_failed", extra={"event": "extraction_failed"})
         parsed = {}
     return normalize_extraction(parsed)
 
@@ -637,9 +866,7 @@ def validate_extraction(data: dict[str, Any]) -> dict[str, Any]:
         if isinstance(item, dict)
     )
     if total and computed and abs(computed - float(total)) > 0.02:
-        warnings.append(
-            f"total_amount ({total}) differs from line items sum ({computed:.2f})"
-        )
+        warnings.append(f"total_amount ({total}) differs from line items sum ({computed:.2f})")
 
     return {
         "valid": len(issues) == 0,
@@ -648,10 +875,63 @@ def validate_extraction(data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def compute_idempotency_key(order_id: str, email: str) -> str:
-    """Stable idempotency key for CRM order creation."""
-    material = f"{order_id}|{email}".encode("utf-8")
-    digest = hashlib.sha256(material).hexdigest()[:32]
+# --------------------------------------------------------------------------- #
+# Idempotency (content-addressed)
+# --------------------------------------------------------------------------- #
+
+# Fields that, if changed, mean "this is a corrected/different order" and so MUST
+# produce a different idempotency key. order_id + email scope the key; the content
+# hash makes a changed re-send a NON-replay.
+_IDEMPOTENT_PAYLOAD_FIELDS = (
+    "order_id",
+    "customer",
+    "line_items",
+    "currency",
+    "total_amount",
+    "shipping_address",
+    "notes",
+    "record_action",
+)
+
+
+def canonical_order_fingerprint(extraction: dict[str, Any]) -> str:
+    """Stable hash of the order-affecting content of *extraction*.
+
+    Uses canonical JSON (sorted keys, no whitespace) over the normalized
+    order fields so logically-identical payloads hash identically regardless of
+    key order, while ANY meaningful change (quantity, price, address, notes…)
+    changes the hash.
+    """
+    subset = {k: extraction.get(k) for k in _IDEMPOTENT_PAYLOAD_FIELDS}
+    canonical = json.dumps(subset, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def compute_idempotency_key(
+    order_id: str,
+    email: str,
+    extraction: dict[str, Any] | None = None,
+) -> str:
+    """Content-addressed idempotency key for CRM order creation.
+
+    Semantics
+    ---------
+    * **Same order, forwarded twice** -> identical key -> server replays the
+      stored record (no duplicate). This is the safe, common case.
+    * **Corrected re-send** (e.g. a quantity fixed, an address changed) -> the
+      content fingerprint differs -> a *different* key -> the server does NOT
+      treat it as a replay. The correction is surfaced (here, as a 409 conflict
+      against the existing order_id) instead of being silently dropped.
+
+    Passing only ``order_id``/``email`` (legacy 2-arg form) still yields a stable
+    key, but WITHOUT change-detection — always pass ``extraction`` in production.
+    """
+    if extraction is not None:
+        content = canonical_order_fingerprint(extraction)
+        material = f"{order_id}|{email}|{content}"
+    else:
+        material = f"{order_id}|{email}"
+    digest = hashlib.sha256(material.encode("utf-8")).hexdigest()[:32]
     return f"idem-{digest}"
 
 
@@ -666,6 +946,16 @@ def sync_to_crm(
 ) -> dict[str, Any]:
     """Push validated extraction to CRM; returns per-step API results."""
     customer = extraction.get("customer") or {}
+    order_id = str(extraction.get("order_id") or "")
+    logger.info(
+        "sync_start",
+        extra={
+            "event": "sync_start",
+            "order_id": order_id,
+            "email": customer.get("email"),
+        },
+    )
+
     contact_resp = crm.upsert_contact(customer)
     contact_body = contact_resp.json() if contact_resp.body else {}
 
@@ -680,11 +970,24 @@ def sync_to_crm(
         "record_action": extraction.get("record_action"),
     }
     idem_key = compute_idempotency_key(
-        str(extraction.get("order_id") or ""),
+        order_id,
         str(customer.get("email") or ""),
+        extraction,
     )
     order_resp = crm.create_order(order_payload, idempotency_key=idem_key)
     order_body = order_resp.json() if order_resp.body else {}
+
+    success = order_resp.status_code in (200, 201)
+    logger.info(
+        "sync_done",
+        extra={
+            "event": "sync_done",
+            "order_id": order_id,
+            "idempotency_key": idem_key,
+            "status_code": order_resp.status_code,
+            "success": success,
+        },
+    )
 
     return {
         "idempotency_key": idem_key,
@@ -696,7 +999,7 @@ def sync_to_crm(
             "status_code": order_resp.status_code,
             "body": order_body,
         },
-        "success": order_resp.status_code in (200, 201),
+        "success": success,
     }
 
 
@@ -732,7 +1035,13 @@ def process_incoming_order(
     crm = crm_client if crm_client is not None else default_crm_client()
     try:
         sync_result = sync_to_crm(extraction, crm)
-    except Exception as exc:
+    except IntegrationError as exc:
+        logger.error("crm_error", extra={"event": "crm_error", "error": str(exc)})
+        result["status"] = "crm_error"
+        result["crm_sync"] = {"success": False, "error": str(exc)}
+        return result
+    except Exception as exc:  # defensive: never crash the pipeline
+        logger.exception("crm_unexpected_error", extra={"event": "crm_unexpected_error"})
         result["status"] = "crm_error"
         result["crm_sync"] = {"success": False, "error": str(exc)}
         return result
@@ -745,7 +1054,10 @@ def process_incoming_order(
         else:
             result["status"] = "synced"
     else:
-        result["status"] = "crm_rejected"
+        # A 409 here means the same order_id arrived with different content
+        # (a correction): not a replay, and not a fresh create.
+        order_status = (sync_result.get("order") or {}).get("status_code")
+        result["status"] = "order_conflict" if order_status == 409 else "crm_rejected"
     return result
 
 
@@ -754,7 +1066,18 @@ def process_incoming_order(
 # --------------------------------------------------------------------------- #
 
 
+def _configure_logging() -> None:
+    level_name = os.environ.get("LOG_LEVEL", "WARNING").upper()
+    level = getattr(logging, level_name, logging.WARNING)
+    if not logger.handlers:
+        handler = logging.StreamHandler(stream=sys.stderr)
+        handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s"))
+        logger.addHandler(handler)
+    logger.setLevel(level)
+
+
 def main(argv: list[str] | None = None) -> int:
+    _configure_logging()
     args = argv if argv is not None else sys.argv[1:]
     if not args or args[0] in ("-h", "--help"):
         print(
@@ -762,7 +1085,8 @@ def main(argv: list[str] | None = None) -> int:
             f"       set {ANTHROPIC_API_KEY_ENV} to use Claude ({DEFAULT_MODEL}); "
             "otherwise StubClient is used.\n"
             f"       set {CRM_BASE_URL_ENV} + {CRM_TOKEN_ENV} for a live CRM API; "
-            "otherwise MockCRMTransport is used.",
+            "otherwise MockCRMTransport is used.\n"
+            "       set LOG_LEVEL=INFO|DEBUG for structured operational logs.",
             file=sys.stderr,
         )
         return 2 if args else 0

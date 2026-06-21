@@ -23,10 +23,11 @@ import os
 import re
 import sys
 from abc import ABC, abstractmethod
+from collections.abc import Iterator
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 # --------------------------------------------------------------------------- #
 # Configuration
@@ -230,9 +231,7 @@ class AnthropicClient(LLMClient):
 
         key = api_key if api_key is not None else os.environ.get(ANTHROPIC_API_KEY_ENV)
         if not key:
-            raise ValueError(
-                f"{ANTHROPIC_API_KEY_ENV} is not set; cannot call Anthropic API."
-            )
+            raise ValueError(f"{ANTHROPIC_API_KEY_ENV} is not set; cannot call Anthropic API.")
 
         self._client = anthropic.Anthropic(api_key=key)
         self._model = model

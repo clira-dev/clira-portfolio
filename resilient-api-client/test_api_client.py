@@ -9,7 +9,6 @@ import json
 from typing import Any
 
 import pytest
-
 from api_client import (
     HTTPResponse,
     HTTPTransport,
@@ -22,7 +21,6 @@ from api_client import (
     parse_retry_after,
     run_sample_plan,
 )
-
 
 # --------------------------------------------------------------------------- #
 # Mock transport helpers

@@ -1,11 +1,14 @@
 # Web Scraper to CSV
 
-A small, production-minded Python tool that turns messy product-listing HTML into a
-clean, deduplicated CSV — with retry/backoff, rate limiting, and defensive parsing
-so flaky pages do not corrupt your dataset.
+**On the bundled fixture: nine product cards in (including duplicate SKUs, a
+title+price duplicate, and one broken card) → six clean, deduplicated rows out,
+prices normalized and tracking params stripped — with retry/backoff and polite
+rate limiting on live fetches. `pytest` green offline.** This is the delivery
+template for the gig: *"scrape this catalog and give me a spreadsheet I can
+import."*
 
-It is the reusable delivery template for the common freelance gig: *"scrape this
-catalog and give me a spreadsheet I can import."*
+It turns messy product-listing HTML into a clean, deduplicated CSV, with defensive
+parsing so flaky pages and broken cards do not corrupt your dataset.
 
 ---
 
@@ -82,8 +85,8 @@ web-scraper-to-csv/
 
 ## Architecture notes
 
-- **`PageFetcher`** — pluggable HTML source; swap `FixtureFetcher` for
-  `HttpFetcher` in production.
+- **`PageFetcher`** — pluggable HTML source; `FixtureFetcher` is a reference
+  implementation for offline runs — swap in `HttpFetcher` for production.
 - **`retry_with_backoff`** — exponential backoff for transient HTTP failures
   (429, 5xx, timeouts).
 - **`RateLimiter`** — token-bucket limiter so live scrapes stay polite.
@@ -104,4 +107,4 @@ normalized prices and canonical URLs.
 
 ---
 
-Built by [clira](https://clira.dev) — AI delivery for teams that need production-quality code, not demos.
+Built by [clira](https://clira.dev) — scrapers that dedupe and normalize so broken cards don't corrupt the export.

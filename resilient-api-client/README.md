@@ -1,12 +1,15 @@
 # Resilient API Client
 
-A small, production-minded Python REST client wrapper that adds the reliability
-features every integration needs — retries, rate-limit handling, response
-caching, and pagination — behind a pluggable transport layer.
+**Keeps a flaky integration alive: exponential backoff with jitter on
+429/5xx, `Retry-After`-aware rate-limit waits, a TTL cache that serves repeat
+GETs from one transport call, and a pagination iterator — all covered by tests
+that record backoff without sleeping. `pytest` green offline, no API key.** This
+is the delivery template for the gig: *"wrap our REST API with retries, caching,
+and pagination so the integration doesn't fall over in production."*
 
-It is the reusable delivery template for the common freelance gig: *"wrap our
-REST API with retries, caching, and pagination so the integration doesn't fall
-over in production."*
+It is a REST client wrapper that adds the reliability features every integration
+needs, behind a pluggable transport layer so production and tests share one code
+path.
 
 ---
 
@@ -42,8 +45,9 @@ export API_BEARER_TOKEN="your-token-here"
 python api_client.py sample_requests.json
 ```
 
-Without `API_BASE_URL`, the CLI uses `StubTransport` — deterministic canned
-responses, no network, no API keys. Results are written to `output/sample_output.json`.
+Without `API_BASE_URL`, the CLI uses `StubTransport` (a reference implementation
+of the `HTTPTransport` interface) — deterministic canned responses, no network,
+no API keys. Results are written to `output/sample_output.json`.
 
 ### Run the tests (offline — no network or API keys)
 
@@ -89,8 +93,8 @@ resilient-api-client/
 
 - **`HTTPTransport`** — pluggable interface; swap `UrllibTransport` for httpx,
   aiohttp, or a mock in tests.
-- **`StubTransport`** — returns fixed JSON for the bundled sample so portfolio
-  demos and CI never need network access.
+- **`StubTransport`** — a reference implementation that returns fixed JSON for
+  the bundled sample so a local run and CI never need network access.
 - **`RetryConfig`** — tune max attempts, base delay, cap, jitter, and which
   status codes trigger a retry.
 - **`ResponseCache`** — simple TTL cache for idempotent GETs; bypass with

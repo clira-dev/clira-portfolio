@@ -1,11 +1,14 @@
 # CSV ETL Cleaner
 
-A small, production-minded Python/pandas tool that turns a messy customer or
-subscription export into a schema-validated, de-duplicated dataset plus a
-structured data-quality report.
+**On the bundled 21-row export: 14 clean rows out, 2 exact duplicates removed, 5
+rows rejected with a reason — and a reconciliation flag that proves `rows_in ==
+rows_out + rejected + duplicates`. `pytest` green offline.** This is the delivery
+template for the gig: *"clean and normalize this CSV so we can load it into our
+database."*
 
-It is the reusable delivery template for the common freelance gig: *"clean and
-normalize this CSV so we can load it into our database."*
+It turns a messy customer or subscription export into a schema-validated,
+de-duplicated dataset plus a structured data-quality report — rejecting bad rows
+with explicit reasons instead of silently guessing.
 
 ---
 
@@ -116,4 +119,4 @@ documenting every rejection and duplicate removal.
 
 ---
 
-Built by [clira](https://clira.dev) — data pipelines and integrations for teams that need production-quality code, not demos.
+Built by [clira](https://clira.dev) — data pipelines that reject bad rows instead of guessing.

@@ -209,17 +209,22 @@ def clean(df: pd.DataFrame) -> CleanResult:
             reasons.append(f"unparseable date {raw_date!r}")
         if parsed_amount is None:
             reasons.append(f"unparseable amount {raw_amount!r}")
-        desc = "" if raw_desc is None or str(raw_desc).strip().lower() in {
-            "nan",
-            "none",
-            "null",
-        } else str(raw_desc).strip()
+        desc = (
+            ""
+            if raw_desc is None
+            or str(raw_desc).strip().lower()
+            in {
+                "nan",
+                "none",
+                "null",
+            }
+            else str(raw_desc).strip()
+        )
         if not desc:
             reasons.append("empty description")
 
         if reasons:
-            rejected.append((int(idx) if isinstance(idx, int) else idx,
-                             "; ".join(reasons)))
+            rejected.append((int(idx) if isinstance(idx, int) else idx, "; ".join(reasons)))
             continue
 
         category = str(row.get("category") or "Uncategorized").strip() or "Uncategorized"
@@ -255,8 +260,11 @@ def clean(df: pd.DataFrame) -> CleanResult:
         valid = _flag_near_duplicates(valid)
         near_flagged = int((valid["review_flag"] != "").sum())
 
-    cleaned = valid.sort_values(["date", "description"]).reset_index(drop=True) \
-        if not valid.empty else valid
+    cleaned = (
+        valid.sort_values(["date", "description"]).reset_index(drop=True)
+        if not valid.empty
+        else valid
+    )
 
     return CleanResult(
         cleaned=cleaned,
@@ -306,6 +314,7 @@ def _flag_near_duplicates(df: pd.DataFrame) -> pd.DataFrame:
 
 def _append_flag(series: pd.Series, flag: str) -> pd.Series:
     """Append a flag token to each non-empty-aware cell in a flag series."""
+
     def _add(existing: str) -> str:
         if not existing:
             return flag
@@ -319,17 +328,19 @@ def _append_flag(series: pd.Series, flag: str) -> pd.Series:
 def _summary_by_month(df: pd.DataFrame) -> pd.DataFrame:
     """Total/credit/debit/count per calendar month."""
     if df.empty:
-        return pd.DataFrame(
-            columns=["month", "total_amount", "credits", "debits", "transactions"]
-        )
+        return pd.DataFrame(columns=["month", "total_amount", "credits", "debits", "transactions"])
     work = df.copy()
     work["month"] = work["date"].dt.strftime("%Y-%m")
-    out = work.groupby("month").agg(
-        total_amount=("amount", "sum"),
-        credits=("amount", lambda s: s[s > 0].sum()),
-        debits=("amount", lambda s: s[s < 0].sum()),
-        transactions=("amount", "size"),
-    ).reset_index()
+    out = (
+        work.groupby("month")
+        .agg(
+            total_amount=("amount", "sum"),
+            credits=("amount", lambda s: s[s > 0].sum()),
+            debits=("amount", lambda s: s[s < 0].sum()),
+            transactions=("amount", "size"),
+        )
+        .reset_index()
+    )
     out["total_amount"] = out["total_amount"].round(2)
     out["credits"] = out["credits"].round(2)
     out["debits"] = out["debits"].round(2)
@@ -339,17 +350,19 @@ def _summary_by_month(df: pd.DataFrame) -> pd.DataFrame:
 def _summary_by_category(df: pd.DataFrame) -> pd.DataFrame:
     """Total/count per category, ordered by absolute magnitude."""
     if df.empty:
-        return pd.DataFrame(
-            columns=["category", "total_amount", "transactions"]
+        return pd.DataFrame(columns=["category", "total_amount", "transactions"])
+    out = (
+        df.groupby("category")
+        .agg(
+            total_amount=("amount", "sum"),
+            transactions=("amount", "size"),
         )
-    out = df.groupby("category").agg(
-        total_amount=("amount", "sum"),
-        transactions=("amount", "size"),
-    ).reset_index()
+        .reset_index()
+    )
     out["total_amount"] = out["total_amount"].round(2)
-    return out.sort_values(
-        "total_amount", key=lambda s: s.abs(), ascending=False
-    ).reset_index(drop=True)
+    return out.sort_values("total_amount", key=lambda s: s.abs(), ascending=False).reset_index(
+        drop=True
+    )
 
 
 # --------------------------------------------------------------------------- #
@@ -375,9 +388,11 @@ def build_validation_report(result: CleanResult, input_path: Path) -> str:
     # Reconciliation: in == out + rejected + exact_dupes_removed.
     expected = result.rows_out + len(result.rejected) + result.exact_duplicates_removed
     balanced = "OK" if expected == result.rows_in else "MISMATCH"
-    lines.append(f"Reconciliation (in = out + rejected + dupes): {balanced} "
-                 f"({result.rows_out} + {len(result.rejected)} + "
-                 f"{result.exact_duplicates_removed} = {expected} vs {result.rows_in})")
+    lines.append(
+        f"Reconciliation (in = out + rejected + dupes): {balanced} "
+        f"({result.rows_out} + {len(result.rejected)} + "
+        f"{result.exact_duplicates_removed} = {expected} vs {result.rows_in})"
+    )
     lines.append("")
 
     lines.append("REJECTED ROWS (with reasons)")
@@ -447,9 +462,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Clean, de-duplicate, and summarize a messy financial CSV."
     )
-    parser.add_argument(
-        "--input", required=True, type=Path, help="Path to the raw input CSV."
-    )
+    parser.add_argument("--input", required=True, type=Path, help="Path to the raw input CSV.")
     parser.add_argument(
         "--outdir",
         required=True,

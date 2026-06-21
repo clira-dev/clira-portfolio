@@ -1,5 +1,7 @@
-# Runtime
-anthropic>=0.40
+# Runtime: the integration is STANDARD-LIBRARY ONLY.
+# The Anthropic SDK is imported lazily and is required ONLY if you actually use
+# AnthropicClient (i.e. you set ANTHROPIC_API_KEY for live extraction).
+anthropic>=0.40  # optional — only needed for live Claude extraction
 
 # Testing
 pytest>=8.0

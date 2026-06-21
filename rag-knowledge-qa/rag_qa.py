@@ -236,8 +236,8 @@ class Embedder(ABC):
 class HashEmbedder(Embedder):
     """Deterministic offline embedder derived from SHA-256 hashes.
 
-    Same text always yields the same vector — suitable for tests and demos
-  without a hosted embedding API.
+      Same text always yields the same vector — suitable for tests and demos
+    without a hosted embedding API.
     """
 
     def __init__(self, dim: int = EMBEDDING_DIM) -> None:
@@ -269,7 +269,7 @@ def cosine_similarity(a: list[float], b: list[float]) -> float:
     """Cosine similarity between two equal-length vectors."""
     if len(a) != len(b) or not a:
         return 0.0
-    dot = sum(x * y for x, y in zip(a, b))
+    dot = sum(x * y for x, y in zip(a, b, strict=False))
     norm_a = math.sqrt(sum(x * x for x in a))
     norm_b = math.sqrt(sum(y * y for y in b))
     if norm_a == 0.0 or norm_b == 0.0:
@@ -312,7 +312,7 @@ def retrieve_top_k(
 
     q_vec = embedder.embed(question)
     scored: list[ScoredChunk] = []
-    for chunk, vec in zip(chunks, vectors):
+    for chunk, vec in zip(chunks, vectors, strict=False):
         cosine = cosine_similarity(q_vec, vec)
         lexical = _lexical_overlap_score(question, chunk.text)
         score = (1.0 - lexical_weight) * cosine + lexical_weight * lexical
@@ -348,15 +348,12 @@ class AnthropicClient(LLMClient):
             import anthropic
         except ImportError as exc:
             raise RuntimeError(
-                "anthropic package is required for AnthropicClient; "
-                "pip install anthropic"
+                "anthropic package is required for AnthropicClient; pip install anthropic"
             ) from exc
 
         key = api_key if api_key is not None else os.environ.get(ANTHROPIC_API_KEY_ENV)
         if not key:
-            raise ValueError(
-                f"{ANTHROPIC_API_KEY_ENV} is not set; cannot call Anthropic API."
-            )
+            raise ValueError(f"{ANTHROPIC_API_KEY_ENV} is not set; cannot call Anthropic API.")
 
         self._client = anthropic.Anthropic(api_key=key)
         self._model = model
@@ -407,10 +404,7 @@ class StubClient(LLMClient):
                 "Growth allows 300 requests per minute. "
                 "Exceeding the limit returns HTTP 429."
             )
-        return (
-            "I could not find enough information in the provided context "
-            "to answer confidently."
-        )
+        return "I could not find enough information in the provided context to answer confidently."
 
 
 def build_answer_prompt(question: str, scored_chunks: list[ScoredChunk]) -> str:
@@ -418,8 +412,7 @@ def build_answer_prompt(question: str, scored_chunks: list[ScoredChunk]) -> str:
     context_blocks: list[str] = []
     for i, sc in enumerate(scored_chunks, start=1):
         context_blocks.append(
-            f"[{i}] source={sc.chunk.source} chunk_id={sc.chunk.chunk_id}\n"
-            f"{sc.chunk.text.strip()}"
+            f"[{i}] source={sc.chunk.source} chunk_id={sc.chunk.chunk_id}\n{sc.chunk.text.strip()}"
         )
     context = "\n\n".join(context_blocks)
     return f"""You are a helpful assistant. Answer the question using ONLY the context below.

@@ -12,14 +12,13 @@ import json
 from pathlib import Path
 
 import pytest
-
 from subscription_sync import (
+    WEBHOOK_SECRET_ENV,
     DeliveryRecord,
     SignatureError,
     StubStripeClient,
     SubscriptionStatus,
     SubscriptionStore,
-    WEBHOOK_SECRET_ENV,
     apply_subscription_event,
     compute_stripe_signature,
     format_stripe_signature_header,
@@ -207,9 +206,7 @@ def test_process_signed_delivery_applies_event():
     ts = int(FIXED_NOW)
     header = format_stripe_signature_header(TEST_SECRET, ts, raw)
 
-    result = process_signed_delivery(
-        raw, header, store, TEST_SECRET, now=FIXED_NOW
-    )
+    result = process_signed_delivery(raw, header, store, TEST_SECRET, now=FIXED_NOW)
 
     assert result["applied"] is True
     assert store.get("sub_test") is not None
@@ -222,9 +219,7 @@ def test_process_signed_delivery_rejects_invalid_signature():
     ts = int(FIXED_NOW)
 
     with pytest.raises(SignatureError):
-        process_signed_delivery(
-            raw, f"t={ts},v1={'f' * 64}", store, TEST_SECRET, now=FIXED_NOW
-        )
+        process_signed_delivery(raw, f"t={ts},v1={'f' * 64}", store, TEST_SECRET, now=FIXED_NOW)
 
 
 # --------------------------------------------------------------------------- #
@@ -241,9 +236,7 @@ def test_load_sample_deliveries():
 def test_sync_sample_file_produces_expected_state():
     store = SubscriptionStore()
     deliveries = load_deliveries(SAMPLE_PATH)
-    results = sync_deliveries(
-        deliveries, store, TEST_SECRET, now=FIXED_NOW
-    )
+    results = sync_deliveries(deliveries, store, TEST_SECRET, now=FIXED_NOW)
 
     assert len(results) == 6
     assert results[4]["duplicate"] is True

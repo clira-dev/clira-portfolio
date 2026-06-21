@@ -1,12 +1,14 @@
 # Slack / Discord Webhook Notifier
 
-A small, production-minded Python utility that formats operational events into
-templated, severity-colored alerts and delivers them to Slack or Discord
-incoming webhooks. Optional Claude enhancement polishes on-call copy when an
-API key is available.
+**Turns raw monitoring events into color-coded, severity-templated alerts and
+auto-detects Slack vs Discord from the webhook URL — `--dry-run` formats every
+payload with no network, `pytest` green offline with HTTP mocked, no API key.**
+This is the delivery template for the gig: *"wire our monitoring events into Slack
+(or Discord) with readable, color-coded alerts."*
 
-It is the reusable delivery template for the common freelance gig: *"wire our
-monitoring events into Slack (or Discord) with readable, color-coded alerts."*
+It formats operational events into templated, severity-colored alerts and
+delivers them to Slack or Discord incoming webhooks, with optional Claude
+enhancement to polish on-call copy when an API key is available.
 
 ---
 
@@ -107,9 +109,10 @@ slack-notifier/
   JSON bodies sharing the same templates and severity map.
 - **`HttpPoster` injection** — production uses `urllib`; tests pass a recorder
   so no network calls occur.
-- **`StubClient`** — returns fixed enhancement text per event id for offline CI.
+- **`StubClient`** — a reference implementation that returns fixed enhancement
+  text per event id for offline CI.
 - **`--dry-run`** — formats (and optionally enhances) without POSTing — safe
-  for portfolio demos and CI fixtures.
+  for a local run and CI fixtures.
 
 ---
 
@@ -123,4 +126,4 @@ severity colors, templated bodies, metadata fields, and stub-enhanced summaries.
 
 ---
 
-Built by [clira](https://clira.dev) — AI delivery for teams that need production-quality code, not demos.
+Built by [clira](https://clira.dev) — operational alerting that's readable and color-coded by severity.

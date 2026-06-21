@@ -25,7 +25,7 @@ from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 logger = logging.getLogger("subscription_sync")
 logging.basicConfig(level=logging.INFO)
@@ -87,7 +87,7 @@ def _parse_signature_header(header: str) -> tuple[int, list[str]]:
 
 def compute_stripe_signature(secret: str, timestamp: int, payload: bytes) -> str:
     """Return the hex HMAC-SHA256 digest for a Stripe-style signed payload."""
-    signed_payload = f"{timestamp}.".encode("utf-8") + payload
+    signed_payload = f"{timestamp}.".encode() + payload
     return hmac.new(secret.encode("utf-8"), signed_payload, hashlib.sha256).hexdigest()
 
 
@@ -133,9 +133,7 @@ def verify_stripe_signature(
 def get_webhook_secret() -> str:
     secret = os.environ.get(WEBHOOK_SECRET_ENV)
     if not secret:
-        raise RuntimeError(
-            f"{WEBHOOK_SECRET_ENV} is not set; cannot verify webhook signatures."
-        )
+        raise RuntimeError(f"{WEBHOOK_SECRET_ENV} is not set; cannot verify webhook signatures.")
     return secret
 
 
@@ -165,9 +163,7 @@ class LiveStripeClient(StripeClient):
 
         key = api_key if api_key is not None else os.environ.get(STRIPE_API_KEY_ENV)
         if not key:
-            raise ValueError(
-                f"{STRIPE_API_KEY_ENV} is not set; cannot call Stripe API."
-            )
+            raise ValueError(f"{STRIPE_API_KEY_ENV} is not set; cannot call Stripe API.")
         stripe.api_key = key
         self._stripe = stripe
 
@@ -350,9 +346,7 @@ def apply_subscription_event(
                 obj = stripe_client.retrieve_subscription(obj["id"])
             except KeyError:
                 pass
-        record = _subscription_from_object(
-            obj, event_id=event_id, updated_at=updated_at
-        )
+        record = _subscription_from_object(obj, event_id=event_id, updated_at=updated_at)
         store.upsert(record)
         return True
 
@@ -404,9 +398,7 @@ def process_signed_delivery(
         now=now,
     )
     event = json.loads(raw_body)
-    changed = apply_subscription_event(
-        event, store, stripe_client=stripe_client, now=now
-    )
+    changed = apply_subscription_event(event, store, stripe_client=stripe_client, now=now)
     return {
         "event_id": event.get("id"),
         "event_type": event.get("type"),

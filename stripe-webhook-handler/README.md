@@ -1,10 +1,16 @@
 # Stripe-style Webhook Receiver
 
-A small, production-shaped FastAPI service that accepts webhook deliveries from a
-Stripe-compatible sender and processes them safely. It is a focused sample of the
+**A FastAPI webhook endpoint that gets the dangerous parts right: HMAC-SHA256
+signature verification over the raw body (constant-time), a replay window, and a
+SQLite-backed dedupe ledger so a retried delivery runs the handler exactly once —
+bad/missing signatures and stale timestamps return `400`. `pytest` green, crypto
+not mocked.** This is the delivery template for the gig: *"accept and process our
+payment webhooks safely."*
+
+It accepts webhook deliveries from a Stripe-compatible sender and processes the
 parts of payment-webhook handling that are easy to get wrong — signature
-verification, replay protection, and idempotent processing — implemented with
-the Python standard library for the crypto (no Stripe SDK required).
+verification, replay protection, and idempotent processing — implemented with the
+Python standard library for the crypto (no Stripe SDK required).
 
 ## What it does
 
@@ -125,3 +131,7 @@ real verification path end to end (no crypto is mocked).
   can be moved behind a queue without changes.
 - Rotate the signing secret periodically; the verifier already accepts multiple
   `v1` signatures, which is how Stripe ships overlapping secrets during rotation.
+
+---
+
+Built by [clira](https://clira.dev) — payment webhooks verified, replay-protected, and idempotent.

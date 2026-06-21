@@ -75,15 +75,12 @@ class AnthropicClient(LLMClient):
             import anthropic
         except ImportError as exc:
             raise RuntimeError(
-                "anthropic package is required for AnthropicClient; "
-                "pip install anthropic"
+                "anthropic package is required for AnthropicClient; pip install anthropic"
             ) from exc
 
         key = api_key if api_key is not None else os.environ.get(ANTHROPIC_API_KEY_ENV)
         if not key:
-            raise ValueError(
-                f"{ANTHROPIC_API_KEY_ENV} is not set; cannot call Anthropic API."
-            )
+            raise ValueError(f"{ANTHROPIC_API_KEY_ENV} is not set; cannot call Anthropic API.")
 
         self._client = anthropic.Anthropic(api_key=key)
         self._model = model
@@ -298,9 +295,7 @@ def parse_email(raw: str | bytes) -> dict[str, Any]:
         "attachments": extract_attachments_meta(message),
         "body_preview": body_preview,
         "date": str(message.get("Date")).strip() if message.get("Date") else None,
-        "message_id": str(message.get("Message-ID")).strip()
-        if message.get("Message-ID")
-        else None,
+        "message_id": str(message.get("Message-ID")).strip() if message.get("Message-ID") else None,
     }
 
 
@@ -315,9 +310,7 @@ def build_classification_prompt(parsed: dict[str, Any]) -> str:
         f"- {item['filename']} ({item['content_type']}, {item['size_bytes']} bytes)"
         for item in parsed.get("attachments") or []
     ]
-    attachments_block = (
-        "\n".join(attachment_lines) if attachment_lines else "(none)"
-    )
+    attachments_block = "\n".join(attachment_lines) if attachment_lines else "(none)"
     links_block = (
         "\n".join(f"- {url}" for url in parsed.get("links") or [])
         if parsed.get("links")
@@ -342,7 +335,7 @@ Definitions:
 
 EMAIL METADATA
 From: {sender_display}
-Subject: {parsed.get('subject') or '(none)'}
+Subject: {parsed.get("subject") or "(none)"}
 
 Links:
 {links_block}
@@ -352,7 +345,7 @@ Attachments:
 
 Body preview:
 ---
-{parsed.get('body_preview') or ''}
+{parsed.get("body_preview") or ""}
 ---
 """
 

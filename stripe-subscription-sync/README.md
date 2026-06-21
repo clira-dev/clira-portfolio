@@ -1,12 +1,14 @@
 # Stripe Subscription Webhook Sync
 
-A small, production-minded Python tool that turns Stripe subscription webhook
-deliveries into **idempotent local state** — tracking each subscription as
-`active`, `canceled`, or `past_due` — with HMAC signature verification and
-event deduplication.
+**Keeps local subscription state true to Stripe without double-granting:
+HMAC-SHA256 signature verification over the raw body, a replay window, and
+per-event-id deduplication mean a retried delivery is applied exactly once.
+`pytest` green offline, no live keys.** This is the delivery template for the gig:
+*"keep our local subscription database in sync with Stripe webhooks, safely."*
 
-It is the reusable delivery template for the common freelance gig: *"keep our
-local subscription database in sync with Stripe webhooks, safely."*
+It turns Stripe subscription webhook deliveries into **idempotent local state** —
+tracking each subscription as `active`, `canceled`, or `past_due` — with signature
+verification and event deduplication.
 
 ---
 
@@ -31,7 +33,7 @@ Given a stream of Stripe webhook deliveries (the kind you receive at
    per-subscription records and the processed-event ledger for auditability.
 5. **Optional API enrichment** — `LiveStripeClient` can re-fetch a subscription
    from Stripe when `STRIPE_API_KEY` is set; tests use a deterministic
-   `StubStripeClient` instead.
+   `StubStripeClient` (a reference implementation of the same interface) instead.
 
 **Business value:** your app, CRM, or access-control layer always reflects the
 true subscription status — without double-granting on webhook retries or

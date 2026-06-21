@@ -1,13 +1,14 @@
 # Email Parser & Intent Classifier
 
-A small, production-minded Python tool that parses raw `.eml` / RFC 822 email
-messages, extracts structured metadata (sender, subject, links, attachment info),
-and classifies intent into **lead**, **support**, **spam**, or **invoice** using
-an LLM — with a deterministic offline stub so tests and portfolio demos never
-need network access.
-
-It is the reusable delivery template for the common freelance gig: *"parse
+**Routes a shared inbox automatically: each `.eml` comes out as one JSON document
+with sender, links, and attachment metadata plus an intent of **lead /
+support / spam / invoice** — RFC 822 parsing is stdlib-only, `pytest` green
+offline, no API key.** This is the delivery template for the gig: *"parse
 incoming email and route it to the right queue automatically."*
+
+It parses raw `.eml` / RFC 822 messages, extracts structured metadata (sender,
+subject, links, attachment info), and classifies intent via an LLM — with a
+deterministic offline client so the test suite never touches the network.
 
 ---
 
@@ -45,8 +46,9 @@ export ANTHROPIC_API_KEY="sk-ant-..."
 python email_parser.py sample_email.eml
 ```
 
-Without `ANTHROPIC_API_KEY`, the CLI uses `StubClient` and prints the
-deterministic sample output — useful for demos and CI.
+Without `ANTHROPIC_API_KEY`, the CLI uses `StubClient` (a reference
+implementation of the `LLMClient` interface) and prints deterministic sample
+output — so the run is reproducible offline and in CI.
 
 ### Run the tests (offline — no API key or network)
 
@@ -92,8 +94,8 @@ email-parser-classifier/
 - **`parse_email`** — stdlib-only parsing; no external MIME libraries required.
 - **`LLMClient`** — pluggable interface; swap `AnthropicClient` for another
   provider or a mock in tests.
-- **`StubClient`** — maps known fixture markers to fixed classifications so
-  tests and portfolio demos never need network access.
+- **`StubClient`** — a reference implementation that maps known fixture markers
+  to fixed classifications so tests and a local run never need network access.
 - **Intent taxonomy** — four queues (`lead`, `support`, `spam`, `invoice`)
   cover the majority of shared-inbox routing rules; extend via prompt or
   post-processing.
@@ -113,4 +115,4 @@ two scheduling links, and a PDF attachment.
 
 ---
 
-Built by [clira](https://clira.dev) — AI delivery for teams that need production-quality code, not demos.
+Built by [clira](https://clira.dev) — inbox routing that turns email into one clean JSON record.

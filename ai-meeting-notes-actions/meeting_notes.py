@@ -74,15 +74,12 @@ class AnthropicClient(LLMClient):
             import anthropic
         except ImportError as exc:
             raise RuntimeError(
-                "anthropic package is required for AnthropicClient; "
-                "pip install anthropic"
+                "anthropic package is required for AnthropicClient; pip install anthropic"
             ) from exc
 
         key = api_key if api_key is not None else os.environ.get(ANTHROPIC_API_KEY_ENV)
         if not key:
-            raise ValueError(
-                f"{ANTHROPIC_API_KEY_ENV} is not set; cannot call Anthropic API."
-            )
+            raise ValueError(f"{ANTHROPIC_API_KEY_ENV} is not set; cannot call Anthropic API.")
 
         self._client = anthropic.Anthropic(api_key=key)
         self._model = model
@@ -378,11 +375,7 @@ def _normalize_decisions(value: Any) -> list[dict[str, Any]]:
         if not text:
             continue
         context_val = item.get("context")
-        context = (
-            str(context_val).strip()
-            if context_val not in (None, "")
-            else None
-        )
+        context = str(context_val).strip() if context_val not in (None, "") else None
         out.append({"text": text, "context": context})
     return out
 
@@ -399,11 +392,7 @@ def _normalize_action_items(value: Any) -> list[dict[str, Any]]:
         if not task:
             continue
         owner_val = item.get("owner")
-        owner = (
-            str(owner_val).strip()
-            if owner_val not in (None, "")
-            else "Unassigned"
-        )
+        owner = str(owner_val).strip() if owner_val not in (None, "") else "Unassigned"
         due = _normalize_date(item.get("due"))
         priority = _normalize_priority(item.get("priority"))
         out.append(
@@ -420,25 +409,15 @@ def _normalize_action_items(value: Any) -> list[dict[str, Any]]:
 def normalize_meeting_notes(raw: dict[str, Any]) -> dict[str, Any]:
     """Coerce types, fill missing keys, and normalize nested lists."""
     title_val = raw.get("meeting_title")
-    meeting_title = (
-        str(title_val).strip()
-        if title_val not in (None, "")
-        else "Meeting Notes"
-    )
+    meeting_title = str(title_val).strip() if title_val not in (None, "") else "Meeting Notes"
 
     summary_val = raw.get("summary")
-    summary = (
-        str(summary_val).strip()
-        if summary_val not in (None, "")
-        else "No summary available."
-    )
+    summary = str(summary_val).strip() if summary_val not in (None, "") else "No summary available."
 
     return {
         "meeting_title": meeting_title,
         "meeting_date": _normalize_date(raw.get("meeting_date")),
-        "duration_minutes": _coerce_int(
-            raw.get("duration_minutes"), low=1, high=480
-        ),
+        "duration_minutes": _coerce_int(raw.get("duration_minutes"), low=1, high=480),
         "attendees": _normalize_string_list(raw.get("attendees")),
         "summary": summary,
         "topics_discussed": _normalize_string_list(raw.get("topics_discussed")),
@@ -517,11 +496,7 @@ def compute_confidence(data: dict[str, Any], validation: dict[str, Any]) -> dict
         "overall": overall,
         "fields_score": round(fields_score, 3),
         "schema_score": round(schema_score, 3),
-        "level": (
-            "high" if overall >= 0.85
-            else "medium" if overall >= 0.6
-            else "low"
-        ),
+        "level": ("high" if overall >= 0.85 else "medium" if overall >= 0.6 else "low"),
     }
 
 
@@ -577,16 +552,12 @@ def render_markdown_brief(data: dict[str, Any]) -> str:
         )
         for item in action_items:
             due = item.get("due") or "—"
-            lines.append(
-                f"| {item['task']} | {item['owner']} | {due} | {item['priority']} |"
-            )
+            lines.append(f"| {item['task']} | {item['owner']} | {due} | {item['priority']} |")
         lines.append("")
 
     lines.append("---")
     lines.append("")
-    lines.append(
-        f"_Generated {date.today().isoformat()} — Clira meeting notes processor._"
-    )
+    lines.append(f"_Generated {date.today().isoformat()} — Clira meeting notes processor._")
     return "\n".join(lines)
 
 

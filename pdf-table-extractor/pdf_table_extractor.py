@@ -120,15 +120,12 @@ class AnthropicClient(LLMClient):
             import anthropic
         except ImportError as exc:
             raise RuntimeError(
-                "anthropic package is required for AnthropicClient; "
-                "pip install anthropic"
+                "anthropic package is required for AnthropicClient; pip install anthropic"
             ) from exc
 
         key = api_key if api_key is not None else os.environ.get(ANTHROPIC_API_KEY_ENV)
         if not key:
-            raise ValueError(
-                f"{ANTHROPIC_API_KEY_ENV} is not set; cannot call Anthropic API."
-            )
+            raise ValueError(f"{ANTHROPIC_API_KEY_ENV} is not set; cannot call Anthropic API.")
 
         self._client = anthropic.Anthropic(api_key=key)
         self._model = model
@@ -196,9 +193,7 @@ class MalformedThenFixedClient(LLMClient):
 # PDF text cleanup
 # --------------------------------------------------------------------------- #
 
-_PAGE_HEADER_RE = re.compile(
-    r"^Page\s+\d+\s+of\s+\d+.*$", re.IGNORECASE | re.MULTILINE
-)
+_PAGE_HEADER_RE = re.compile(r"^Page\s+\d+\s+of\s+\d+.*$", re.IGNORECASE | re.MULTILINE)
 _FORM_FEED_RE = re.compile(r"\f")
 
 
@@ -237,9 +232,7 @@ _BUYER_RE = re.compile(r"Ship\s+To:\s*(.+)", re.IGNORECASE)
 _DOC_TYPE_RE = re.compile(r"(PURCHASE\s+ORDER|INVOICE|PACKING\s+SLIP)", re.IGNORECASE)
 
 _SEPARATOR_RE = re.compile(r"^-{5,}\s*$")
-_TABLE_HEADER_RE = re.compile(
-    r"^\s*SKU\s+DESCRIPTION\s+QTY\s+UNIT\s+EXT\s*$", re.IGNORECASE
-)
+_TABLE_HEADER_RE = re.compile(r"^\s*SKU\s+DESCRIPTION\s+QTY\s+UNIT\s+EXT\s*$", re.IGNORECASE)
 
 _MONEY_RE = re.compile(r"[\$,\s]")
 
@@ -544,9 +537,7 @@ def normalize_extraction(raw: dict[str, Any]) -> dict[str, Any]:
             normalized_items.append(
                 {
                     "sku": (
-                        str(item["sku"]).strip()
-                        if item.get("sku") not in (None, "")
-                        else None
+                        str(item["sku"]).strip() if item.get("sku") not in (None, "") else None
                     ),
                     "description": (
                         str(item["description"]).strip()
@@ -599,9 +590,7 @@ def validate_extraction(data: dict[str, Any]) -> dict[str, Any]:
     if subtotal is not None and line_sum_known:
         subtotal_ok = abs(line_sum - subtotal) <= TOTAL_TOLERANCE
         if not subtotal_ok:
-            issues.append(
-                f"line_items sum ({line_sum:.2f}) != subtotal ({subtotal:.2f})"
-            )
+            issues.append(f"line_items sum ({line_sum:.2f}) != subtotal ({subtotal:.2f})")
 
     total_ok: bool | None = None
     if subtotal is not None and total is not None:
@@ -613,9 +602,7 @@ def validate_extraction(data: dict[str, Any]) -> dict[str, Any]:
         expected_total = round(sum(components), 2)
         total_ok = abs(expected_total - total) <= TOTAL_TOLERANCE
         if not total_ok:
-            issues.append(
-                f"subtotal+tax+shipping ({expected_total:.2f}) != total ({total:.2f})"
-            )
+            issues.append(f"subtotal+tax+shipping ({expected_total:.2f}) != total ({total:.2f})")
 
     required_present = sum(
         1
@@ -653,9 +640,7 @@ def compute_confidence(data: dict[str, Any], validation: dict[str, Any]) -> dict
         "overall": overall,
         "fields_score": round(fields_score, 3),
         "validation_score": round(validation_score, 3),
-        "level": (
-            "high" if overall >= 0.85 else "medium" if overall >= 0.6 else "low"
-        ),
+        "level": ("high" if overall >= 0.85 else "medium" if overall >= 0.6 else "low"),
     }
 
 

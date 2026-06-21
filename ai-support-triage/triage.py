@@ -114,15 +114,12 @@ class AnthropicClient(LLMClient):
             import anthropic
         except ImportError as exc:
             raise RuntimeError(
-                "anthropic package is required for AnthropicClient; "
-                "pip install anthropic"
+                "anthropic package is required for AnthropicClient; pip install anthropic"
             ) from exc
 
         key = api_key if api_key is not None else os.environ.get(ANTHROPIC_API_KEY_ENV)
         if not key:
-            raise ValueError(
-                f"{ANTHROPIC_API_KEY_ENV} is not set; cannot call Anthropic API."
-            )
+            raise ValueError(f"{ANTHROPIC_API_KEY_ENV} is not set; cannot call Anthropic API.")
 
         self._client = anthropic.Anthropic(api_key=key)
         self._model = model
@@ -361,15 +358,11 @@ def normalize_triage(raw: dict[str, Any]) -> dict[str, Any]:
     urgency = _normalize_enum(raw.get("urgency"), VALID_URGENCY, "medium")
     sentiment = _normalize_enum(raw.get("sentiment"), VALID_SENTIMENT, "neutral")
 
-    priority_score = _coerce_int(
-        raw.get("priority_score"), low=0, high=100, default=50
-    )
+    priority_score = _coerce_int(raw.get("priority_score"), low=0, high=100, default=50)
 
     summary_val = raw.get("summary")
     summary = (
-        str(summary_val).strip()
-        if summary_val not in (None, "")
-        else "Support request received."
+        str(summary_val).strip() if summary_val not in (None, "") else "Support request received."
     )
 
     key_issues_raw = raw.get("key_issues")
@@ -399,11 +392,7 @@ def normalize_triage(raw: dict[str, Any]) -> dict[str, Any]:
     team_hint = CATEGORY_TEAM_HINTS.get(category, defaults["team"])
 
     team_val = routing_in.get("team")
-    team = (
-        str(team_val).strip()
-        if team_val not in (None, "")
-        else team_hint
-    )
+    team = str(team_val).strip() if team_val not in (None, "") else team_hint
 
     sla = routing_in.get("sla_hours")
     sla_hours = (
@@ -413,11 +402,7 @@ def normalize_triage(raw: dict[str, Any]) -> dict[str, Any]:
     )
 
     escalate_val = routing_in.get("escalate")
-    escalate = (
-        bool(escalate_val)
-        if escalate_val is not None
-        else bool(defaults["escalate"])
-    )
+    escalate = bool(escalate_val) if escalate_val is not None else bool(defaults["escalate"])
 
     return {
         "category": category,
@@ -471,9 +456,7 @@ def validate_triage(data: dict[str, Any]) -> dict[str, Any]:
     sla = routing.get("sla_hours")
     expected_sla = URGENCY_DEFAULTS.get(str(urgency), {}).get("sla_hours")
     if expected_sla is not None and sla is not None and sla > expected_sla * 2:
-        warnings.append(
-            f"sla_hours ({sla}) seems loose for urgency={urgency}"
-        )
+        warnings.append(f"sla_hours ({sla}) seems loose for urgency={urgency}")
 
     fields_present = sum(
         1
@@ -504,11 +487,7 @@ def compute_confidence(data: dict[str, Any], validation: dict[str, Any]) -> dict
         "overall": overall,
         "fields_score": round(fields_score, 3),
         "schema_score": round(schema_score, 3),
-        "level": (
-            "high" if overall >= 0.85
-            else "medium" if overall >= 0.6
-            else "low"
-        ),
+        "level": ("high" if overall >= 0.85 else "medium" if overall >= 0.6 else "low"),
     }
 
 

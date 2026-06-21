@@ -251,9 +251,7 @@ def _validate_row(idx: int, row: pd.Series) -> tuple[dict[str, Any] | None, list
 
     email = parse_email(row.get("email"))
     if email is None:
-        issues.append(
-            RowIssue(idx, "email", "invalid or missing email", str(row.get("email", "")))
-        )
+        issues.append(RowIssue(idx, "email", "invalid or missing email", str(row.get("email", ""))))
 
     signup_date = parse_date(row.get("signup_date"))
     if signup_date is None:
@@ -271,9 +269,7 @@ def _validate_row(idx: int, row: pd.Series) -> tuple[dict[str, Any] | None, list
 
     phone = parse_phone(row.get("phone"))
     if not _is_blank(row.get("phone")) and phone is None:
-        issues.append(
-            RowIssue(idx, "phone", "unparseable phone", str(row.get("phone", "")))
-        )
+        issues.append(RowIssue(idx, "phone", "unparseable phone", str(row.get("phone", ""))))
 
     if issues:
         return None, issues

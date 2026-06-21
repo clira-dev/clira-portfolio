@@ -1,12 +1,17 @@
 # AI Content Batch Generator
 
-A small, production-minded Python tool that reads a product catalog CSV and
-batch-generates product descriptions and SEO metadata from a prompt template
-using an LLM — with defensive JSON parsing, field normalization, and
-deterministic offline stubs for CI and portfolio demos.
+**Turns a sparse product catalog CSV into publish-ready descriptions and SEO
+metadata for every SKU in one pass — length-capped to storefront limits, with a
+reproducible offline run (`pytest` green, no API key).** This is the delivery
+template for the gig: *"use AI to generate product copy and SEO fields for our
+whole catalog."*
 
-It is the reusable delivery template for the common freelance gig: *"use AI to
-generate product copy and SEO fields for hundreds of SKUs."*
+It reads a product catalog CSV and batch-generates descriptions and SEO metadata
+from a prompt template using an LLM, with defensive JSON parsing, field
+normalization, and a deterministic offline client (`StubClient`) so the test
+suite and a quick local run never touch the network — the same client doubles as
+a reference implementation of the `LLMClient` interface you swap for production
+Claude.
 
 ---
 
@@ -44,8 +49,9 @@ export ANTHROPIC_API_KEY="sk-ant-..."
 python content_batch.py sample_items.csv --output output/enriched.csv
 ```
 
-Without `ANTHROPIC_API_KEY`, the CLI uses `StubClient` and writes deterministic
-sample output — useful for demos and CI.
+Without `ANTHROPIC_API_KEY`, the CLI uses `StubClient` (a reference
+implementation of the `LLMClient` interface) and writes deterministic sample
+output — so the run is reproducible offline and in CI.
 
 ### Run the tests (offline — no API key or network)
 
@@ -89,8 +95,8 @@ ai-content-batch/
 
 - **`LLMClient`** — pluggable interface; swap `AnthropicClient` for another
   provider or a mock in tests.
-- **`StubClient`** — returns fixed JSON per SKU so tests and portfolio demos
-  never need network access.
+- **`StubClient`** — a reference implementation that returns fixed JSON per SKU
+  so tests and a local run never need network access.
 - **Template-driven prompts** — pass `--template` for client-specific copy
   rules while keeping the same CSV contract.
 - **Row-level status** — failed generations are marked `error` instead of
@@ -132,4 +138,4 @@ descriptions and SEO fields generated from the stub payloads.
 
 ---
 
-Built by [clira](https://clira.dev) — AI delivery for teams that need production-quality code, not demos.
+Built by [clira](https://clira.dev) — production-quality AI delivery, tested and reproducible.

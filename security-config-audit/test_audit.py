@@ -11,10 +11,8 @@ import json
 from pathlib import Path
 
 import pytest
-
 from audit import (
     STUB_NARRATIVE,
-    Finding,
     StubClient,
     audit_directory,
     enrich_with_narrative,

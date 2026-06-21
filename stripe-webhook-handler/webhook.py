@@ -38,7 +38,7 @@ import logging
 import os
 import sqlite3
 import time
-from typing import Callable
+from collections.abc import Callable
 
 from fastapi import FastAPI, Header, HTTPException, Request, status
 
@@ -120,8 +120,7 @@ class EventLedger:
         """
         try:
             self._conn.execute(
-                "INSERT INTO processed_events (event_id, event_type, seen_at) "
-                "VALUES (?, ?, ?)",
+                "INSERT INTO processed_events (event_id, event_type, seen_at) VALUES (?, ?, ?)",
                 (event_id, event_type, time.time()),
             )
             self._conn.commit()
@@ -132,9 +131,7 @@ class EventLedger:
 
     def has_seen(self, event_id: str) -> bool:
         """Return whether ``event_id`` has already been recorded."""
-        cur = self._conn.execute(
-            "SELECT 1 FROM processed_events WHERE event_id = ?", (event_id,)
-        )
+        cur = self._conn.execute("SELECT 1 FROM processed_events WHERE event_id = ?", (event_id,))
         return cur.fetchone() is not None
 
 
@@ -177,10 +174,8 @@ def _compute_signature(secret: str, timestamp: int, payload: bytes) -> str:
     object) is essential: any reformatting would change the digest and break
     verification.
     """
-    signed_payload = f"{timestamp}.".encode("utf-8") + payload
-    return hmac.new(
-        secret.encode("utf-8"), signed_payload, hashlib.sha256
-    ).hexdigest()
+    signed_payload = f"{timestamp}.".encode() + payload
+    return hmac.new(secret.encode("utf-8"), signed_payload, hashlib.sha256).hexdigest()
 
 
 def verify_signature(
@@ -214,7 +209,7 @@ def verify_signature(
     try:
         timestamp, candidate_sigs = _parse_signature_header(signature_header)
     except ValueError:
-        raise HTTPException(status_code=400, detail="Malformed Stripe-Signature header.")
+        raise HTTPException(status_code=400, detail="Malformed Stripe-Signature header.") from None
 
     # Reject stale / future-dated deliveries before doing crypto work.
     current = time.time() if now is None else now
@@ -324,7 +319,7 @@ async def stripe_webhook(
     try:
         event = json.loads(raw_body)
     except json.JSONDecodeError:
-        raise HTTPException(status_code=400, detail="Body is not valid JSON.")
+        raise HTTPException(status_code=400, detail="Body is not valid JSON.") from None
 
     event_id = event.get("id")
     event_type = event.get("type")

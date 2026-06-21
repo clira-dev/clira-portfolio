@@ -1,0 +1,7 @@
+# clira portfolio — lint the engineered source; exclude demo fixtures & generated output.
+line-length = 100
+extend-exclude = ["**/output", "**/sample_input", "**/broken_app", "**/fixed_app", "**/gold", "**/candidates", "**/.venv"]
+
+[lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]

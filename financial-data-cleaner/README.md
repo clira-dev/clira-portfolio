@@ -1,8 +1,10 @@
 # Financial Data Cleaner
 
-A small, production-minded Python/pandas tool that turns a messy financial-transactions
-CSV into a clean, de-duplicated dataset with summary tables and an auditable validation
-report.
+**On the bundled 26-row export: 22 clean rows out, 1 exact duplicate removed, 3
+rows rejected, 6 near-duplicates flagged for review (never silently deleted) — a
+reconciliation line and a balance check both read OK.** It turns a messy
+financial-transactions CSV into a clean, de-duplicated dataset with summary tables
+and an auditable validation report.
 
 It is intentionally dependency-light: **pandas + the Python standard library only.**
 
@@ -112,3 +114,7 @@ financial-data-cleaner/
 │   └── validation_report.txt
 └── README.md
 ```
+
+---
+
+Built by [clira](https://clira.dev) — financial data cleaning that flags, never silently deletes.

@@ -10,7 +10,6 @@ from __future__ import annotations
 import json
 
 import pytest
-
 from meeting_notes import (
     STUB_SAMPLE_OUTPUT,
     MalformedThenFixedClient,
@@ -20,10 +19,8 @@ from meeting_notes import (
     parse_llm_json,
     process_meeting,
     process_meeting_with_brief,
-    render_markdown_brief,
     validate_meeting_notes,
 )
-
 
 SAMPLE_TRANSCRIPT_PATH = "sample_transcript.txt"
 
@@ -55,7 +52,9 @@ def test_process_sample_transcript_topics(sample_text):
     result = process_meeting(sample_text, client=StubClient())
 
     assert len(result["topics_discussed"]) >= 3
-    assert any("onboarding" in t.lower() or "mobile" in t.lower() for t in result["topics_discussed"])
+    assert any(
+        "onboarding" in t.lower() or "mobile" in t.lower() for t in result["topics_discussed"]
+    )
 
 
 def test_process_sample_transcript_decisions(sample_text):

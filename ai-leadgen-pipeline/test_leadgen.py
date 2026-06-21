@@ -11,7 +11,6 @@ import csv
 from pathlib import Path
 
 import pytest
-
 from leadgen import (
     OUTPUT_COLUMNS,
     STUB_BY_LEAD,
@@ -149,10 +148,7 @@ def test_build_outreach_prompt_includes_lead_id(sample_rows):
 
 
 def test_parse_llm_json_strips_markdown_fence():
-    raw = (
-        '```json\n{"subject_line": "Hi", "email_body": "Body", '
-        '"linkedin_opener": "Note"}\n```'
-    )
+    raw = '```json\n{"subject_line": "Hi", "email_body": "Body", "linkedin_opener": "Note"}\n```'
     parsed, repaired = parse_llm_json(raw, allow_repair=False)
     assert parsed["subject_line"] == "Hi"
     assert repaired is True
@@ -199,9 +195,7 @@ def test_generate_outreach_draft_all_sample_leads(sample_rows):
         enriched = enrich_lead(row)
         result = generate_outreach_draft(enriched, client)
         assert result["generation_status"] == "ok"
-        assert row["company_name"].split()[0] in (
-            result["email_body"] + result["linkedin_opener"]
-        )
+        assert row["company_name"].split()[0] in (result["email_body"] + result["linkedin_opener"])
 
 
 def test_stub_client_records_calls(sample_rows):
@@ -249,7 +243,7 @@ def test_committed_sample_output_matches_stub_pipeline():
         on_disk = list(csv.DictReader(handle))
 
     assert len(on_disk) == len(rows) == 3
-    for disk_row, fresh_row in zip(on_disk, rows):
+    for disk_row, fresh_row in zip(on_disk, rows, strict=False):
         assert disk_row["lead_id"] == fresh_row["lead_id"]
         assert disk_row["email_body"] == fresh_row["email_body"]
         assert disk_row["priority_score"] == fresh_row["priority_score"]

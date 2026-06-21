@@ -11,7 +11,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from notifier import (
     AlertEvent,
     Severity,
@@ -25,7 +24,6 @@ from notifier import (
     resolve_webhook_url,
     send_alert,
 )
-
 
 SAMPLE_EVENTS_PATH = Path("sample_events.json")
 SLACK_URL = "https://hooks.slack.com/services/T00/B00/XXXX"
@@ -234,6 +232,6 @@ def test_committed_output_matches_dry_run(sample_events):
     committed = json.loads(expected_path.read_text(encoding="utf-8"))
 
     assert len(committed) == len(ledger)
-    for committed_entry, live_entry in zip(committed, ledger):
+    for committed_entry, live_entry in zip(committed, ledger, strict=False):
         assert committed_entry["event_id"] == live_entry["event_id"]
         assert committed_entry["payload"] == live_entry["payload"]

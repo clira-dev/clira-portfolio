@@ -108,15 +108,12 @@ class AnthropicClient(LLMClient):
             import anthropic
         except ImportError as exc:
             raise RuntimeError(
-                "anthropic package is required for AnthropicClient; "
-                "pip install anthropic"
+                "anthropic package is required for AnthropicClient; pip install anthropic"
             ) from exc
 
         key = api_key if api_key is not None else os.environ.get(ANTHROPIC_API_KEY_ENV)
         if not key:
-            raise ValueError(
-                f"{ANTHROPIC_API_KEY_ENV} is not set; cannot call Anthropic API."
-            )
+            raise ValueError(f"{ANTHROPIC_API_KEY_ENV} is not set; cannot call Anthropic API.")
 
         self._client = anthropic.Anthropic(api_key=key)
         self._model = model
@@ -419,8 +416,7 @@ def read_leads_csv(path: Path) -> list[dict[str, str]]:
         rows: list[dict[str, str]] = []
         for raw_row in reader:
             row = {
-                (key or "").strip().lower(): (value or "").strip()
-                for key, value in raw_row.items()
+                (key or "").strip().lower(): (value or "").strip() for key, value in raw_row.items()
             }
             if not any(row.values()):
                 continue
