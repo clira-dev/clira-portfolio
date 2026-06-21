@@ -1,0 +1,9 @@
+{
+  "source": "sample_invoice.txt",
+  "invoice_number": "INV-AP-2025-1192",
+  "exception_count": 0,
+  "blocking_error_count": 0,
+  "has_blocking_errors": false,
+  "exceptions": [],
+  "warnings": []
+}

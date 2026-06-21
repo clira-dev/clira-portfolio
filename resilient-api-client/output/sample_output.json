@@ -1,0 +1,62 @@
+{
+  "transport": "StubTransport",
+  "base_url": "https://api.example.com",
+  "single_requests": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "status_code": 200,
+      "body": {
+        "status": "ok",
+        "service": "inventory-api",
+        "version": "2.4.1"
+      },
+      "cached_on_repeat": false
+    },
+    {
+      "method": "GET",
+      "path": "/users/42",
+      "status_code": 200,
+      "body": {
+        "id": 42,
+        "name": "Jordan Lee",
+        "email": "jordan@example.com",
+        "plan": "pro"
+      },
+      "cached_on_repeat": false
+    }
+  ],
+  "paginated_items": [
+    {
+      "sku": "WGT-001",
+      "name": "Widget A",
+      "price": 19.99
+    },
+    {
+      "sku": "WGT-002",
+      "name": "Widget B",
+      "price": 24.5
+    },
+    {
+      "sku": "WGT-003",
+      "name": "Widget C",
+      "price": 12.0
+    },
+    {
+      "sku": "WGT-004",
+      "name": "Widget D",
+      "price": 8.75
+    },
+    {
+      "sku": "WGT-005",
+      "name": "Widget E",
+      "price": 31.25
+    }
+  ],
+  "cache_stats": {
+    "path": "/health",
+    "first_status": 200,
+    "second_status": 200,
+    "transport_calls_after_demo": 2
+  }
+}

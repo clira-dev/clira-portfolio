@@ -1,0 +1,32 @@
+INVOICE  #INV-AP-2025-1192
+=====================================
+Vendor:  Harborline Office Supply Co.
+         415 Dock Street, Unit 7
+         Portland, OR 97204
+         ap@harborline.example
+
+Bill To:  Clira Demo Co. — Accounts Payable
+          88 Market Street, Floor 3
+          San Francisco, CA 94105
+
+Invoice Date:   2025-04-02
+Due Date:       2025-05-02
+PO Reference:   PO-CLIRA-4471
+Payment Terms:  Net 30
+
+-------------------------------------
+ITEM                                 QTY    RATE       EXT
+-------------------------------------
+Ergonomic task chairs (model HL-440)   6   189.00   1134.00
+Standing desk converters               4   275.50   1102.00
+Cable management kits                 12    18.75    225.00
+Whiteboard markers (bulk pack)         3    42.00    126.00
+-------------------------------------
+
+                          Subtotal:         2587.00
+                          State tax (8%):    206.96
+                          ---------------------------
+                          TOTAL (USD):      2793.96
+
+Remit to ACH routing DEMO-PLACEHOLDER / account DEMO-PLACEHOLDER.
+Questions: ap@harborline.example — cite INV-AP-2025-1192.

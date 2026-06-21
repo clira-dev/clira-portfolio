@@ -1,0 +1,45 @@
+Meeting ID: MTG-2025-0318-Q1-PLAN
+Title: Q1 Product Planning — Mobile Onboarding
+Date: 2025-03-18
+Duration: 45 minutes
+Attendees: Jordan Lee (Product), Samira Patel (Engineering), Chris Nguyen (Design), Taylor Brooks (Customer Success)
+
+---
+
+[00:00] Jordan Lee: Thanks everyone. Goal today is to decide how we fix mobile signup drop-off — we're losing 38% of users at workspace creation on mobile web.
+
+[00:02] Chris Nguyen: I pulled the funnel. Step 1 email verify is fine. Step 2 workspace name + industry is where people bail. Desktop converts at 62%; mobile is 24%.
+
+[00:05] Samira Patel: Engineering capacity is tight until April 1. We can do a guided checklist or a video walkthrough, not both in Q1.
+
+[00:08] Taylor Brooks: Support tickets back this up — top themes are "don't know what workspace means", "too many fields", and "where's my team invite". I can pull the last 90 days for tooltip copy.
+
+[00:12] Chris Nguyen: I'd push checklist over video. Our A/B in January showed checklist + progress bar lifted completion 11 points. Video had higher bounce on slow connections.
+
+[00:15] Jordan Lee: Agreed. Decision: ship guided checklist onboarding for mobile web by April 15. Chris, can you have a clickable Figma prototype by March 25?
+
+[00:16] Chris Nguyen: Yes — I'll deliver the prototype by March 25.
+
+[00:18] Samira Patel: I'll spike persistence for checklist state on mobile web by March 22. Also — I won't sign off on beta without analytics on every step.
+
+[00:20] Jordan Lee: Fair. I'll define funnel events and naming by March 21. Samira, does that unblock you?
+
+[00:21] Samira Patel: Yes, as long as events land before beta.
+
+[00:23] Taylor Brooks: For beta, I suggest 200 accounts. Mobile-heavy usage, existing customers.
+
+[00:25] Jordan Lee: Let's cap at 50 for faster feedback loops. Taylor, identify those accounts from the mobile usage report by April 1.
+
+[00:27] Taylor Brooks: Works. I'll also compile the top 10 onboarding support tickets by March 20 for tooltip copy.
+
+[00:30] Chris Nguyen: Design will refresh welcome screens to match the checklist — lighter copy, fewer fields visible upfront.
+
+[00:35] Jordan Lee: Recap decisions: checklist by April 15, beta cohort of 50, analytics required pre-beta. Action items on the board?
+
+[00:38] Samira Patel: Mine: technical spike due March 22, high priority.
+
+[00:40] Chris Nguyen: Figma prototype, March 25, high.
+
+[00:42] Taylor Brooks: Support ticket compile March 20, medium. Beta account list April 1, medium.
+
+[00:44] Jordan Lee: Events doc March 21, high. Anything else? … Good. Thanks all.

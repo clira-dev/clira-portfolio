@@ -1,0 +1,43 @@
+{
+  "webhook_type": "slack",
+  "events": [
+    {
+      "id": "evt-001",
+      "severity": "critical",
+      "title": "Database connection pool exhausted",
+      "message": "Primary Postgres cluster rejected 47 new connections in the last 60 seconds.",
+      "source": "api-gateway-prod",
+      "timestamp": "2025-06-18T14:32:01Z",
+      "metadata": {
+        "host": "db-primary-01",
+        "region": "us-east-1",
+        "active_connections": 500
+      }
+    },
+    {
+      "id": "evt-002",
+      "severity": "warning",
+      "title": "Checkout latency SLO breach",
+      "message": "p95 latency reached 2.4s (threshold 2.0s) for /api/v1/checkout.",
+      "source": "synthetic-monitor",
+      "timestamp": "2025-06-18T14:28:44Z",
+      "metadata": {
+        "endpoint": "/api/v1/checkout",
+        "p95_ms": 2400,
+        "threshold_ms": 2000
+      }
+    },
+    {
+      "id": "evt-003",
+      "severity": "info",
+      "title": "Nightly backup completed",
+      "message": "Automated backup finished and checksum verified.",
+      "source": "backup-agent",
+      "timestamp": "2025-06-18T06:00:12Z",
+      "metadata": {
+        "archive_gb": 12.4,
+        "duration_min": 18
+      }
+    }
+  ]
+}

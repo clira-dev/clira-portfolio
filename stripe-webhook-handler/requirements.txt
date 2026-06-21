@@ -1,0 +1,9 @@
+# Runtime
+fastapi>=0.110
+uvicorn[standard]>=0.27
+
+# Testing
+httpx>=0.27          # used by FastAPI's TestClient
+pytest>=8.0
+
+# Crypto + storage use only the Python standard library (hmac, hashlib, sqlite3).

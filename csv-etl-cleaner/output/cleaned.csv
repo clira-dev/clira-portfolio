@@ -1,0 +1,15 @@
+record_id,full_name,email,phone,signup_date,plan,monthly_spend
+C-1001,Alice Johnson,alice@acme.io,+14155550101,2024-01-03,pro,49.0
+C-1002,Bob Smith,bob.smith@beta.com,+14155550102,2024-01-15,enterprise,1200.0
+c-1003,Carol Ng,carol@gamma.org,+16285550103,2024-02-01,free,0.0
+C-1004,Dana Lee,dana@delta.net,+16285550104,2024-02-15,pro,99.0
+C-1009,Ivy Chen,ivy@iris.io,+15105550109,2024-03-20,enterprise,499.0
+C-1010,Jack Reed,jack@jade.com,+15105550110,2024-04-01,pro,-45.0
+C-1011,Kim Ali,kim@kite.co,+15105550111,2024-04-05,pro,45.0
+C-1012,Liam Fox,liam@lime.dev,+15105550112,2024-04-10,pro,89.0
+C-1013,Mia Ortiz,mia@moon.app,+15105550113,2024-04-15,free,25.0
+C-1014,Nina Roy,nina@nova.io,+15105550114,2024-04-20,pro,0.0
+C-1015,Omar Diaz,omar@opal.net,+15105550115,2024-04-25,enterprise,1500.0
+C-1016,Pat Kim,pat@peak.io,+15105550116,2024-05-01,pro,49.0
+C-1018,Quinn Lee,quinn@quest.io,+15105550118,2024-05-05,pro,-49.0
+C-1019,Rae Tan,rae@rise.io,+15105550119,2024-05-10,pro,55.0

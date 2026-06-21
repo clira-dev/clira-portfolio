@@ -1,0 +1,27 @@
+Transaction Date,DESCRIPTION,Amount,Category,Account
+2025-01-03,Opening Balance Transfer,"$5,000.00",Transfer,Checking
+01/05/2025,Coffee Shop,(4.75),Dining,Checking
+2025-01-05,Grocery Store,"$132.40",Groceries,Checking
+"Jan 06, 2025",Payroll Deposit,"3,200.00",Income,Checking
+2025-01-07,Electric Utility,(85.20),Utilities,Checking
+01/08/2025,Coffee Shop,(4.75),Dining,Checking
+2025-01-03,Opening Balance Transfer,"$5,000.00",Transfer,Checking
+2025-01-10,Online Bookstore,(29.99),Shopping,Credit Card
+2025-01-10,Online Bookstore,(30.00),Shopping,Credit Card
+10-Jan-2025,Gym Membership,(45.00),Health,Checking
+2025-01-12,Refund - Bookstore,29.99,Shopping,Credit Card
+not a date,Mystery Charge,(12.00),Uncategorized,Checking
+2025-01-14,Restaurant Dinner,"$78.50",Dining,Credit Card
+2025-01-15,Interest Earned,1.23,Income,Savings
+2025/01/16,Phone Bill,(60.00),Utilities,Checking
+2025-01-18,Hardware Store,bananas,Shopping,Credit Card
+01/20/2025,Coffee Shop,(4.75),Dining,Checking
+2025-01-21,Coffee Shop,(4.75),Dining,Checking
+2025-01-22,Streaming Service,(15.99),Entertainment,Credit Card
+"February 02, 2025",Payroll Deposit,"3,200.00",Income,Checking
+2025-02-03,Grocery Store,"$98.12",Groceries,Checking
+2025-02-05,Electric Utility,85.20-,Utilities,Checking
+2025-02-07,,"$50.00",Shopping,Credit Card
+2025-02-10,Bookstore Gift Card,"$25.00",Shopping,Credit Card
+2025-02-12,Charity Donation,(100.00),Donations,Checking
+2025-02-15,Consulting Income,"$1,500.00",Income,Checking

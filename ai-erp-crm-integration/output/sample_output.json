@@ -1,0 +1,91 @@
+{
+  "extraction": {
+    "order_id": "ORD-2025-7841",
+    "customer": {
+      "name": "Priya Sharma",
+      "email": "priya@brightline-supply.example",
+      "company": "Brightline Supply Co"
+    },
+    "line_items": [
+      {
+        "sku": "CLK-200",
+        "description": "Industrial wall clock",
+        "quantity": 50,
+        "unit_price": 24.0
+      },
+      {
+        "sku": "DSK-PAD-A",
+        "description": "Desk pad bundle",
+        "quantity": 100,
+        "unit_price": 8.5
+      }
+    ],
+    "currency": "USD",
+    "total_amount": 2050.0,
+    "shipping_address": {
+      "line1": "410 Harbor Way",
+      "city": "Portland",
+      "state": "OR",
+      "postal_code": "97209",
+      "country": "US"
+    },
+    "notes": "Rush delivery requested by April 2",
+    "record_action": "create"
+  },
+  "validation": {
+    "valid": true,
+    "issues": [],
+    "warnings": []
+  },
+  "crm_sync": {
+    "idempotency_key": "idem-demo-0001",
+    "contact": {
+      "status_code": 200,
+      "body": {
+        "name": "Priya Sharma",
+        "email": "priya@brightline-supply.example",
+        "company": "Brightline Supply Co",
+        "contact_action": "created"
+      }
+    },
+    "order": {
+      "status_code": 201,
+      "body": {
+        "crm_order_id": "CRM-ORD-2025-7841",
+        "order_id": "ORD-2025-7841",
+        "status": "received",
+        "customer": {
+          "name": "Priya Sharma",
+          "email": "priya@brightline-supply.example",
+          "company": "Brightline Supply Co"
+        },
+        "line_items": [
+          {
+            "sku": "CLK-200",
+            "description": "Industrial wall clock",
+            "quantity": 50,
+            "unit_price": 24.0
+          },
+          {
+            "sku": "DSK-PAD-A",
+            "description": "Desk pad bundle",
+            "quantity": 100,
+            "unit_price": 8.5
+          }
+        ],
+        "total_amount": 2050.0,
+        "currency": "USD",
+        "shipping_address": {
+          "line1": "410 Harbor Way",
+          "city": "Portland",
+          "state": "OR",
+          "postal_code": "97209",
+          "country": "US"
+        },
+        "notes": "Rush delivery requested by April 2"
+      }
+    },
+    "success": true
+  },
+  "status": "synced"
+}

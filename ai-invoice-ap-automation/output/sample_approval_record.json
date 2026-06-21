@@ -1,0 +1,59 @@
+{
+  "source": "sample_invoice.txt",
+  "status": "approved_for_payment",
+  "invoice_number": "INV-AP-2025-1192",
+  "vendor_name": "Harborline Office Supply Co.",
+  "invoice_date": "2025-04-02",
+  "due_date": "2025-05-02",
+  "currency": "USD",
+  "po_reference": "PO-CLIRA-4471",
+  "payment_terms": "Net 30",
+  "amounts": {
+    "subtotal": 2587.0,
+    "tax": 206.96,
+    "total": 2793.96
+  },
+  "line_items": [
+    {
+      "description": "Ergonomic task chairs (model HL-440)",
+      "qty": 6,
+      "unit_price": 189.0,
+      "amount": 1134.0
+    },
+    {
+      "description": "Standing desk converters",
+      "qty": 4,
+      "unit_price": 275.5,
+      "amount": 1102.0
+    },
+    {
+      "description": "Cable management kits",
+      "qty": 12,
+      "unit_price": 18.75,
+      "amount": 225.0
+    },
+    {
+      "description": "Whiteboard markers (bulk pack)",
+      "qty": 3,
+      "unit_price": 42.0,
+      "amount": 126.0
+    }
+  ],
+  "confidence": {
+    "overall": 1.0,
+    "fields_score": 1.0,
+    "validation_score": 1.0,
+    "level": "high"
+  },
+  "validation_summary": {
+    "subtotal_matches_lines": true,
+    "total_adds_up": true,
+    "fields_present": 6,
+    "fields_expected": 6
+  },
+  "approval_metadata": {
+    "ready_for_payment": true,
+    "review_required": false,
+    "rejected": false
+  }
+}

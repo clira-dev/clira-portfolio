@@ -1,0 +1,8 @@
+service:
+  name: demo-worker
+  bind: "0.0.0.0"
+  enable_tls: false
+
+integrations:
+  stripe:
+    secret_key: sk_live_REDACTED_DEMO_DO_NOT_USE

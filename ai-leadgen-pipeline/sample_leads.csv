@@ -1,0 +1,4 @@
+lead_id,company_name,website,raw_notes,contact_name,contact_title
+LEAD-001,Acme Logistics,https://www.acme-logistics.example.io,"Freight SaaS startup; React + PostgreSQL stack; Series A growth stage; hiring dispatch managers; route optimization is top priority.",Jordan Lee,VP Operations
+LEAD-002,Brightpath Health,brightpath-health.example.com,"HIPAA-compliant patient portal on AWS; telehealth expansion; clinic network 11-50 employees; inbound demo requests from provider sites.",Dr. Maya Chen,Chief Medical Officer
+LEAD-003,Nova Retail Group,nova-retail.example.shop,"DTC retailer migrating to Shopify Plus; uses Klaviyo for lifecycle email; mid-market team scaling Q4 acquisition.",Alex Rivera,Head of Growth

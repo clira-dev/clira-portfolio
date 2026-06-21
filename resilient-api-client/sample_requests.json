@@ -1,0 +1,25 @@
+{
+  "description": "Sample plan for the resilient API client demo (StubTransport offline).",
+  "single_requests": [
+    {
+      "method": "GET",
+      "path": "/health"
+    },
+    {
+      "method": "GET",
+      "path": "/users/42"
+    }
+  ],
+  "cache_demo": {
+    "path": "/health"
+  },
+  "paginate": {
+    "path": "/products",
+    "params": {
+      "limit": 2
+    },
+    "items_key": "items",
+    "page_param": "page",
+    "total_pages_key": "total_pages"
+  }
+}

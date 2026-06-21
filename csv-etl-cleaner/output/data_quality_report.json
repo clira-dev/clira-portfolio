@@ -1,0 +1,64 @@
+{
+  "field_null_counts": {
+    "phone": 0,
+    "record_id": 0
+  },
+  "generated_at": "2026-06-21T16:01:55",
+  "input_file": "sample_messy_input.csv",
+  "issues_by_field": {
+    "email": 2,
+    "full_name": 1,
+    "phone": 1,
+    "signup_date": 1
+  },
+  "plan_distribution": {
+    "enterprise": 3,
+    "free": 2,
+    "pro": 9
+  },
+  "rejected_details": [
+    {
+      "field": "phone",
+      "raw_value": "not-a-phone",
+      "reason": "unparseable phone",
+      "row_index": 5
+    },
+    {
+      "field": "full_name",
+      "raw_value": "",
+      "reason": "missing or empty name",
+      "row_index": 6
+    },
+    {
+      "field": "email",
+      "raw_value": "gina@invalid",
+      "reason": "invalid or missing email",
+      "row_index": 7
+    },
+    {
+      "field": "signup_date",
+      "raw_value": "not-a-date",
+      "reason": "unparseable signup date",
+      "row_index": 8
+    },
+    {
+      "field": "email",
+      "raw_value": "",
+      "reason": "invalid or missing email",
+      "row_index": 20
+    }
+  ],
+  "spend_stats": {
+    "avg_monthly_spend": 251.14,
+    "max_monthly_spend": 1500.0,
+    "total_monthly_spend": 3516.0
+  },
+  "summary": {
+    "duplicates_removed": 2,
+    "reconciliation_detail": "14 + 5 + 2 = 21 vs 21",
+    "reconciliation_ok": true,
+    "rejected_rows": 5,
+    "rows_in": 21,
+    "rows_out": 14
+  }
+}

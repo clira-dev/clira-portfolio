@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>TechGear Outlet — Product Listings</title>
+</head>
+<body>
+  <main id="catalog">
+    <h1>Featured Products</h1>
+    <section class="product-listings">
+
+      <article class="product" data-sku="SKU-WM-001">
+        <h2 class="title">  Wireless Mouse Pro  </h2>
+        <span class="price">$24.99</span>
+        <span class="rating">4.5</span>
+        <a class="link" href="/products/wireless-mouse-pro">View details</a>
+      </article>
+
+      <article class="product" data-sku="SKU-KB-002">
+        <h2 class="title">Mechanical Keyboard RGB</h2>
+        <span class="price">USD 89.00</span>
+        <span class="rating">4.8 stars</span>
+        <a class="link" href="https://techgear.example/products/mechanical-keyboard-rgb">Buy</a>
+      </article>
+
+      <article class="product" data-sku="SKU-HD-003">
+        <h2 class="title">USB-C Hub 7-in-1</h2>
+        <span class="price">45.50</span>
+        <span class="rating">4.2</span>
+        <a class="link" href="/products/usb-c-hub">View</a>
+      </article>
+
+      <!-- duplicate listing (same SKU) -->
+      <article class="product" data-sku="SKU-WM-001">
+        <h2 class="title">Wireless Mouse Pro</h2>
+        <span class="price">$24.99</span>
+        <span class="rating">4.5</span>
+        <a class="link" href="/products/wireless-mouse-pro?utm=sidebar">View details</a>
+      </article>
+
+      <article class="product" data-sku="SKU-MN-004">
+        <h2 class="title">27&quot; 4K Monitor</h2>
+        <span class="price">$299.99</span>
+        <span class="rating">4.6</span>
+        <a class="link" href="/products/27-4k-monitor">View</a>
+      </article>
+
+      <article class="product" data-sku="SKU-WC-005">
+        <h2 class="title">Webcam HD 1080p</h2>
+        <span class="price">$59.99</span>
+        <span class="rating">4.1</span>
+        <a class="link" href="/products/webcam-hd">View</a>
+      </article>
+
+      <!-- duplicate by title + price (no SKU) -->
+      <article class="product">
+        <h2 class="title">Mechanical Keyboard RGB</h2>
+        <span class="price">$89.00</span>
+        <span class="rating">4.8</span>
+        <a class="link" href="/products/mechanical-keyboard-rgb-old">Legacy link</a>
+      </article>
+
+      <article class="product" data-sku="SKU-SP-006">
+        <h2 class="title">Aluminum Laptop Stand</h2>
+        <span class="price">$35.00</span>
+        <span class="rating">4.7</span>
+        <a class="link" href="/products/laptop-stand">View</a>
+      </article>
+
+      <!-- broken listing: missing title -->
+      <article class="product" data-sku="SKU-BAD-999">
+        <span class="price">$12.00</span>
+        <span class="rating">3.0</span>
+      </article>
+
+      <!-- duplicate monitor -->
+      <article class="product" data-sku="SKU-MN-004">
+        <h2 class="title">27&quot; 4K Monitor</h2>
+        <span class="price">299.99</span>
+        <span class="rating">4.6</span>
+        <a class="link" href="/products/27-4k-monitor">View</a>
+      </article>
+
+    </section>
+  </main>
+</body>
+</html>

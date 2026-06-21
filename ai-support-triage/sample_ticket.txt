@@ -1,0 +1,27 @@
+Ticket ID: SUP-2025-4421
+Channel: email
+Received: 2025-03-18 09:14 UTC
+From: alex.morgan@northwind-analytics.example
+Subject: URGENT — charged twice for Pro plan renewal
+
+---
+
+Hi support team,
+
+I was just charged $49.00 TWICE for my Pro plan renewal today (March 18).
+My card ending 4421 shows two identical charges from Clira Analytics within
+minutes of each other. I only have one workspace and one subscription.
+
+I tried your in-app chat but nobody responded for over an hour. This is
+really frustrating — I need this fixed today or I will dispute both
+charges with my bank.
+
+Account email: alex.morgan@northwind-analytics.example
+Workspace: northwind-prod
+Last invoice shown in dashboard: INV-CLIRA-9182 ($49.00)
+
+Please refund the duplicate charge and confirm my account is in good standing.
+
+Thanks,
+Alex Morgan
+Director of Ops, Northwind Analytics

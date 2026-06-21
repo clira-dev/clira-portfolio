@@ -1,0 +1,38 @@
+FINANCIAL DATA CLEANER — VALIDATION REPORT
+==================================================
+Generated:        2026-06-19T22:54:26
+Input file:       sample_messy_input.csv
+
+ROW ACCOUNTING
+--------------------------------------------------
+Rows read (in):              26
+Rows rejected:               3
+Exact duplicates removed:    1
+Rows written (out):          22
+Near-duplicates flagged:     6
+Reconciliation (in = out + rejected + dupes): OK (22 + 3 + 1 = 26 vs 26)
+
+REJECTED ROWS (with reasons)
+--------------------------------------------------
+  row 11: unparseable date 'not a date'
+  row 15: unparseable amount 'bananas'
+  row 22: empty description
+
+BASIC BALANCE CHECKS
+--------------------------------------------------
+Total credits:        13,265.24
+Total debits:           -470.38
+Net total:            12,794.86
+Credits + debits = net total: OK
+
+ROWS FLAGGED FOR MANUAL REVIEW
+--------------------------------------------------
+  2025-01-05 |      -4.75 | Coffee Shop | possible-dup:near-date
+  2025-01-08 |      -4.75 | Coffee Shop | possible-dup:near-date
+  2025-01-10 |     -29.99 | Online Bookstore | possible-dup:near-amount
+  2025-01-10 |     -30.00 | Online Bookstore | possible-dup:near-amount
+  2025-01-20 |      -4.75 | Coffee Shop | possible-dup:near-date
+  2025-01-21 |      -4.75 | Coffee Shop | possible-dup:near-date
+
+==================================================
+END OF REPORT

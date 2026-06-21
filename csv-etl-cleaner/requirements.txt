@@ -1,0 +1,5 @@
+# Runtime
+pandas>=2.0
+
+# Testing
+pytest>=8.0

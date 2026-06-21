@@ -1,0 +1,59 @@
+{
+  "document_type": "purchase_order",
+  "document_number": "PO-2025-4421",
+  "vendor": "Northwind Industrial Supply",
+  "buyer": "Clira Workshop",
+  "order_date": "2025-04-22",
+  "required_by": "2025-05-06",
+  "currency": "USD",
+  "terms": "Net 30",
+  "line_items": [
+    {
+      "sku": "NW-ALU-01",
+      "description": "Aluminum extrusion 40mm",
+      "qty": 12,
+      "unit_price": 18.5,
+      "line_total": 222.0
+    },
+    {
+      "sku": "NW-BRG-22",
+      "description": "Sealed ball bearing kit",
+      "qty": 4,
+      "unit_price": 42.0,
+      "line_total": 168.0
+    },
+    {
+      "sku": "NW-FST-09",
+      "description": "M6 stainless fastener (100pk)",
+      "qty": 10,
+      "unit_price": 8.75,
+      "line_total": 87.5
+    },
+    {
+      "sku": "NW-GLV-15",
+      "description": "Cut-resistant gloves (pair)",
+      "qty": 6,
+      "unit_price": 14.25,
+      "line_total": 85.5
+    }
+  ],
+  "subtotal": 563.0,
+  "tax": 47.86,
+  "shipping": 25.0,
+  "total": 635.86,
+  "confidence": {
+    "overall": 1.0,
+    "fields_score": 1.0,
+    "validation_score": 1.0,
+    "level": "high"
+  },
+  "validation": {
+    "line_items_sum": 563.0,
+    "subtotal_matches_lines": true,
+    "total_adds_up": true,
+    "issues": [],
+    "warnings": [],
+    "fields_present": 5,
+    "fields_expected": 5
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "meeting_title": "Q1 Product Planning — Mobile Onboarding",
+  "meeting_date": "2025-03-18",
+  "duration_minutes": 45,
+  "attendees": [
+    "Jordan Lee (Product)",
+    "Samira Patel (Engineering)",
+    "Chris Nguyen (Design)",
+    "Taylor Brooks (Customer Success)"
+  ],
+  "summary": "The team aligned on shipping a simplified mobile onboarding flow by April 15, 2025. Engineering will prototype the guided checklist first; design refreshes the welcome screens; CS will draft in-app tooltips from top support themes. Analytics events and a beta cohort of 50 accounts were agreed as launch gates.",
+  "topics_discussed": [
+    "Mobile signup drop-off at step 2 (workspace creation)",
+    "Guided checklist vs. video walkthrough",
+    "Beta rollout criteria and success metrics",
+    "Support themes driving tooltip copy"
+  ],
+  "decisions": [
+    {
+      "text": "Ship guided checklist onboarding for mobile web by April 15, 2025.",
+      "context": "Video walkthrough deferred to Q2; checklist tested better in prior A/B."
+    },
+    {
+      "text": "Limit beta to 50 existing accounts with mobile-heavy usage.",
+      "context": "Taylor proposed 200; team chose smaller cohort for faster feedback."
+    },
+    {
+      "text": "Require analytics events for each onboarding step before beta launch.",
+      "context": "Samira blocked beta without funnel instrumentation."
+    }
+  ],
+  "action_items": [
+    {
+      "task": "Deliver clickable Figma prototype for the guided checklist flow",
+      "owner": "Chris Nguyen",
+      "due": "2025-03-25",
+      "priority": "high"
+    },
+    {
+      "task": "Spike technical approach for checklist state persistence on mobile web",
+      "owner": "Samira Patel",
+      "due": "2025-03-22",
+      "priority": "high"
+    },
+    {
+      "task": "Compile top 10 onboarding-related support tickets for tooltip copy",
+      "owner": "Taylor Brooks",
+      "due": "2025-03-20",
+      "priority": "medium"
+    },
+    {
+      "task": "Define funnel events and naming convention for onboarding analytics",
+      "owner": "Jordan Lee",
+      "due": "2025-03-21",
+      "priority": "high"
+    },
+    {
+      "task": "Identify 50 beta accounts from mobile usage report",
+      "owner": "Taylor Brooks",
+      "due": "2025-04-01",
+      "priority": "medium"
+    }
+  ],
+  "confidence": {
+    "overall": 1.0,
+    "fields_score": 1.0,
+    "schema_score": 1.0,
+    "level": "high"
+  },
+  "validation": {
+    "schema_valid": true,
+    "issues": [],
+    "warnings": [],
+    "fields_present": 4,
+    "fields_expected": 4,
+    "action_item_count": 5,
+    "decision_count": 3
+  }
+}

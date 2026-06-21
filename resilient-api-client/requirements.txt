@@ -1,0 +1,4 @@
+# Runtime uses only the Python standard library (urllib, json, time).
+
+# Testing
+pytest>=8.0

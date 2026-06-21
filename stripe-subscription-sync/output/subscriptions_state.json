@@ -1,0 +1,27 @@
+{
+  "processed_events": [
+    "evt_sub001_created",
+    "evt_sub001_payment_failed",
+    "evt_sub001_updated",
+    "evt_sub002_created",
+    "evt_sub002_deleted"
+  ],
+  "subscriptions": {
+    "sub_001": {
+      "current_period_end": 1715184000,
+      "customer_id": "cus_alpha",
+      "last_event_id": "evt_sub001_payment_failed",
+      "status": "past_due",
+      "subscription_id": "sub_001",
+      "updated_at": 1710000300.0
+    },
+    "sub_002": {
+      "current_period_end": 1713200000,
+      "customer_id": "cus_beta",
+      "last_event_id": "evt_sub002_deleted",
+      "status": "canceled",
+      "subscription_id": "sub_002",
+      "updated_at": 1710000300.0
+    }
+  }
+}

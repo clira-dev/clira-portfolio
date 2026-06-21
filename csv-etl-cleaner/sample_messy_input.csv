@@ -1,0 +1,22 @@
+Customer ID,FULL NAME,Email Address,Phone,Join Date,Subscription,MRR
+C-1001,alice johnson,alice@acme.io,(415) 555-0101,2024-01-03,Pro,$49.00
+C-1002,BOB SMITH,bob.smith@beta.com,415.555.0102,01/15/2024,Enterprise,"1,200.00"
+c-1003,Carol Ng,carol@gamma.org,+1-628-555-0103,2024-02-01,free,0
+C-1001,alice johnson,alice@acme.io,(415) 555-0101,2024-01-03,Pro,$49.00
+C-1004,Dana Lee,dana@delta.net,6285550104,15-Feb-2024,Professional,99.00
+C-1005,Evan Ortiz,evan@epsilon.io,not-a-phone,2024-03-01,Pro,79.00
+C-1006,,frank@fox.com,510-555-0106,2024-03-10,Pro,49.00
+C-1007,Gina Park,gina@invalid,5105550107,2024-03-12,Starter,29.00
+C-1008,Hank Wu,hank@hotel.com,510.555.0108,not-a-date,Pro,59.00
+C-1009,Ivy Chen,ivy@iris.io,510-555-0109,"Mar 20, 2024",Business,499.00
+C-1010,Jack Reed,jack@jade.com,5105550110,2024/04/01,Pro,(45.00)
+C-1011,Kim Ali,kim@kite.co,510-555-0111,04/05/2024,Pro,45.00
+C-1012,Liam Fox,liam@lime.dev,510-555-0112,2024-04-10,Premium,89.00
+C-1013,Mia Ortiz,mia@moon.app,510-555-0113,2024-04-15,,25.00
+C-1014,Nina Roy,nina@nova.io,510-555-0114,2024-04-20,Pro,bananas
+C-1015,Omar Diaz,omar@opal.net,510-555-0115,April 25 2024,Enterprise,1500
+C-1016,Pat Kim,pat@peak.io,510-555-0116,2024-05-01,Pro,49.00
+C-1017,Pat Kim,pat@peak.io,510-555-0116,2024-05-01,Pro,49.00
+C-1018,Quinn Lee,quinn@quest.io,510-555-0118,2024-05-05,Pro,49.00-
+C-1019,Rae Tan,rae@rise.io,510-555-0119,2024-05-10,Pro,USD 55.00
+C-1020,Sam Yu,,510-555-0120,2024-05-15,Pro,39.00

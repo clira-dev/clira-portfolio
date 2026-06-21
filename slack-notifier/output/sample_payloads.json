@@ -1,0 +1,105 @@
+[
+  {
+    "event_id": "evt-001",
+    "severity": "critical",
+    "platform": "slack",
+    "payload": {
+      "attachments": [
+        {
+          "color": "#8b0000",
+          "title": ":rotating_light: [CRITICAL] Database connection pool exhausted",
+          "text": "Primary Postgres is at connection capacity — 47 handshakes were rejected in the last minute. Check pool sizing and long-running queries on db-primary-01.\n\n_Source:_ `api-gateway-prod`  |  _Time:_ `2025-06-18T14:32:01Z`",
+          "footer": "clira alerts | evt-001",
+          "ts": "2025-06-18T14:32:01Z",
+          "fields": [
+            {
+              "title": "Host",
+              "value": "db-primary-01",
+              "short": true
+            },
+            {
+              "title": "Region",
+              "value": "us-east-1",
+              "short": true
+            },
+            {
+              "title": "Active Connections",
+              "value": "500",
+              "short": true
+            }
+          ]
+        }
+      ]
+    },
+    "enhanced_message": "Primary Postgres is at connection capacity — 47 handshakes were rejected in the last minute. Check pool sizing and long-running queries on db-primary-01.",
+    "sent": false,
+    "dry_run": true
+  },
+  {
+    "event_id": "evt-002",
+    "severity": "warning",
+    "platform": "slack",
+    "payload": {
+      "attachments": [
+        {
+          "color": "#daa038",
+          "title": ":warning: [WARNING] Checkout latency SLO breach",
+          "text": "Checkout latency crossed the 2s SLO (p95 at 2.4s). Traffic is elevated but within capacity; monitor payment-provider callbacks.\n\n_Source:_ `synthetic-monitor`  |  _Time:_ `2025-06-18T14:28:44Z`",
+          "footer": "clira alerts | evt-002",
+          "ts": "2025-06-18T14:28:44Z",
+          "fields": [
+            {
+              "title": "Endpoint",
+              "value": "/api/v1/checkout",
+              "short": true
+            },
+            {
+              "title": "P95 Ms",
+              "value": "2400",
+              "short": true
+            },
+            {
+              "title": "Threshold Ms",
+              "value": "2000",
+              "short": true
+            }
+          ]
+        }
+      ]
+    },
+    "enhanced_message": "Checkout latency crossed the 2s SLO (p95 at 2.4s). Traffic is elevated but within capacity; monitor payment-provider callbacks.",
+    "sent": false,
+    "dry_run": true
+  },
+  {
+    "event_id": "evt-003",
+    "severity": "info",
+    "platform": "slack",
+    "payload": {
+      "attachments": [
+        {
+          "color": "#36a64f",
+          "title": ":information_source: [INFO] Nightly backup completed",
+          "text": "Nightly backup finished successfully. Archive size 12.4 GB, checksum verified.\n\n_Source:_ `backup-agent`  |  _Time:_ `2025-06-18T06:00:12Z`",
+          "footer": "clira alerts | evt-003",
+          "ts": "2025-06-18T06:00:12Z",
+          "fields": [
+            {
+              "title": "Archive Gb",
+              "value": "12.4",
+              "short": true
+            },
+            {
+              "title": "Duration Min",
+              "value": "18",
+              "short": true
+            }
+          ]
+        }
+      ]
+    },
+    "enhanced_message": "Nightly backup finished successfully. Archive size 12.4 GB, checksum verified.",
+    "sent": false,
+    "dry_run": true
+  }
+]

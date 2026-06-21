@@ -1,0 +1,32 @@
+From: priya@brightline-supply.example
+To: orders@clira-analytics.example
+Subject: PO ORD-2025-7841 — Q2 office supplies restock
+Date: 2025-03-20 14:32 UTC
+
+---
+
+Hi Clira team,
+
+Please process purchase order ORD-2025-7841 for Brightline Supply Co.
+
+Bill to / ship to:
+Priya Sharma
+Brightline Supply Co
+410 Harbor Way
+Portland, OR 97209
+United States
+
+Line items:
+  1. SKU CLK-200 — Industrial wall clock — qty 50 @ $24.00 each
+  2. SKU DSK-PAD-A — Desk pad bundle — qty 100 @ $8.50 each
+
+Order total: USD $2,050.00
+
+We need rush delivery by April 2 if possible. This is a new order (not an
+amendment to a prior PO).
+
+Contact: priya@brightline-supply.example
+
+Thank you,
+Priya Sharma
+Procurement Manager, Brightline Supply Co

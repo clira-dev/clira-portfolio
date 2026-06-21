@@ -1,0 +1,6 @@
+{"event": {"id": "evt_sub001_created", "type": "customer.subscription.created", "data": {"object": {"id": "sub_001", "customer": "cus_alpha", "status": "active", "current_period_end": 1712592000}}}, "timestamp": 1710000000}
+{"event": {"id": "evt_sub002_created", "type": "customer.subscription.created", "data": {"object": {"id": "sub_002", "customer": "cus_beta", "status": "trialing", "current_period_end": 1713200000}}}, "timestamp": 1710000100}
+{"event": {"id": "evt_sub001_updated", "type": "customer.subscription.updated", "data": {"object": {"id": "sub_001", "customer": "cus_alpha", "status": "active", "current_period_end": 1715184000}}}, "timestamp": 1710000200}
+{"event": {"id": "evt_sub001_payment_failed", "type": "invoice.payment_failed", "data": {"object": {"id": "inv_001", "customer": "cus_alpha", "subscription": "sub_001"}}}, "timestamp": 1710000300}
+{"event": {"id": "evt_sub001_created", "type": "customer.subscription.created", "data": {"object": {"id": "sub_001", "customer": "cus_alpha", "status": "active", "current_period_end": 1712592000}}}, "timestamp": 1710000400}
+{"event": {"id": "evt_sub002_deleted", "type": "customer.subscription.deleted", "data": {"object": {"id": "sub_002", "customer": "cus_beta", "status": "canceled", "current_period_end": 1713200000}}}, "timestamp": 1710000500}

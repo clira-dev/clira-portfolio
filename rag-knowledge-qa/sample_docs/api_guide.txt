@@ -1,0 +1,25 @@
+CliraFlow API Guide (v2)
+
+Base URL: https://api.cliraflow.example/v2
+
+Authentication
+--------------
+Send Authorization: Bearer <API_KEY> on every request.
+API keys are created in Settings → Developers. Keys are shown once; store them
+in a secrets manager, never in source code.
+
+Endpoints
+---------
+POST /workflows          Create a workflow from JSON definition.
+GET  /workflows/{id}     Fetch workflow metadata and last-run status.
+POST /workflows/{id}/run Trigger a manual run with optional input payload.
+
+Rate limits
+-----------
+Starter: 60 requests/minute. Growth: 300 requests/minute.
+Exceeding the limit returns HTTP 429 with Retry-After header.
+
+Webhooks
+--------
+Outbound webhooks sign payloads with HMAC-SHA256 using your webhook secret.
+Verify the X-CliraFlow-Signature header before processing events.

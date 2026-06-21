@@ -1,0 +1,28 @@
+                    PURCHASE ORDER
+Page 1 of 1                          PO-2025-4421
+
+Vendor:     Northwind Industrial Supply
+            415 Harbor Blvd, Oakland CA 94607
+            orders@northwind.example
+
+Ship To:    Clira Workshop
+            200 Brannan Street
+            San Francisco, CA 94107
+
+Order Date: 2025-04-22        Required By: 2025-05-06
+Terms:      Net 30            Currency:    USD
+
+SKU        DESCRIPTION                    QTY   UNIT      EXT
+-----------------------------------------------------------------
+NW-ALU-01  Aluminum extrusion 40mm        12    18.50    222.00
+NW-BRG-22  Sealed ball bearing kit          4    42.00    168.00
+NW-FST-09  M6 stainless fastener (100pk)   10     8.75     87.50
+NW-GLV-15  Cut-resistant gloves (pair)      6    14.25     85.50
+-----------------------------------------------------------------
+                                          Subtotal:      563.00
+                                          Sales Tax:      47.86
+                                          Shipping:       25.00
+                                          ----------------------
+                                          TOTAL (USD):   635.86
+
+Authorized by: J. Rivera    Ref: PO-2025-4421

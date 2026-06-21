@@ -1,0 +1,31 @@
+{
+  "category": "billing",
+  "urgency": "high",
+  "sentiment": "frustrated",
+  "priority_score": 82,
+  "summary": "Customer reports a duplicate $49.00 Pro plan renewal charge and requests an immediate refund after failing to reach support via chat.",
+  "key_issues": [
+    "Duplicate $49.00 charge on March 18, 2025 (card ending 4421)",
+    "In-app chat unanswered for over one hour",
+    "Customer threatens bank dispute if unresolved today"
+  ],
+  "suggested_reply": "Hi Alex,\n\nThank you for reaching out, and I'm sorry for the duplicate charge and the delay getting help through chat — that's not the experience we want you to have.\n\nI've located workspace northwind-prod and invoice INV-CLIRA-9182. I'm escalating this to our billing team now to verify the duplicate $49.00 charge and process a refund for the extra payment. You should see confirmation within 4 business hours, and the refund typically posts to your card within 3–5 business days.\n\nYour subscription remains active and in good standing. If you don't hear back by end of day, reply to this thread and we'll prioritize it immediately.\n\nBest regards,\nClira Support",
+  "routing": {
+    "team": "billing",
+    "sla_hours": 4,
+    "escalate": true
+  },
+  "confidence": {
+    "overall": 1.0,
+    "fields_score": 1.0,
+    "schema_score": 1.0,
+    "level": "high"
+  },
+  "validation": {
+    "schema_valid": true,
+    "issues": [],
+    "warnings": [],
+    "fields_present": 5,
+    "fields_expected": 5
+  }
+}

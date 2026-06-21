@@ -1,0 +1,33 @@
+From: Billing <billing@acme-cloud-supplies.com>
+To: accounts@northwind-analytics.com
+Subject: Invoice INV-2025-0847 — payment due April 1
+Date: Fri, 14 Mar 2025 08:00:00 -0700
+Message-ID: <invoice-0847@acme-cloud-supplies.com>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="----=_Part_inv_0847"
+
+------=_Part_inv_0847
+Content-Type: text/plain; charset="utf-8"
+
+Hello,
+
+Please find attached invoice INV-2025-0847 for March services.
+
+Amount due: USD 396.03
+Due date: April 1, 2025
+
+Pay online: https://pay.acme-cloud-supplies.com/invoices/inv-2025-0847
+
+Regards,
+Acme Cloud Supplies Billing
+
+------=_Part_inv_0847
+Content-Type: application/pdf; name="INV-2025-0847.pdf"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="INV-2025-0847.pdf"
+
+JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PC9MZW5ndGggMjAvRmlsdGVyL0ZsYXRlRGVjb2Rl
+Pj5zdHJlYW0KeJxLzclJLS5RKM8vyklRBwBL6wYJCmVuZHN0cmVhbQplbmRvYmoKZW5k
+b2JqCg==
+
+------=_Part_inv_0847--

@@ -1,0 +1,7 @@
+# Runtime uses only the Python standard library for webhook verification and state.
+
+# Optional production Stripe API client:
+# stripe>=10.0
+
+# Testing
+pytest>=8.0

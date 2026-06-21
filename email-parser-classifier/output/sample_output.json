@@ -1,0 +1,27 @@
+{
+  "sender": {
+    "name": "Jordan Lee",
+    "email": "jordan.lee@northwind-analytics.com",
+    "raw": "Jordan Lee <jordan.lee@northwind-analytics.com>"
+  },
+  "subject": "Partnership inquiry — data pipeline automation",
+  "links": [
+    "https://northwind-analytics.com/platform",
+    "https://calendly.com/jordan-lee-northwind/30min"
+  ],
+  "attachments": [
+    {
+      "filename": "northwind-rfp-summary.pdf",
+      "content_type": "application/pdf",
+      "size_bytes": 223
+    }
+  ],
+  "body_preview": "Hi Clira team,\n\nWe are evaluating vendors for a partnership inquiry around automating our\nmonthly data pipeline handoffs. Your portfolio mentions email parsing and\nstructured extraction — that is exactly what we need.\n\nCould you share pricing for a 3-month pilot and a link to your integration\ndocs? We would like to schedule a 30-minute call next week.\n\nBest,\nJordan Lee\nDirector of Operations, Northwind Analytics\nhttps://northwind-analytics.com/platform\nhttps://calendly.com/jordan-lee-northwind/3",
+  "date": "Tue, 18 Mar 2025 14:22:08 -0700",
+  "message_id": "<lead-7f3a9c@northwind-analytics.com>",
+  "classification": {
+    "intent": "lead",
+    "confidence": 0.93,
+    "reasoning": "Sender asks about pricing and integration for a new business partnership — typical inbound sales lead."
+  }
+}

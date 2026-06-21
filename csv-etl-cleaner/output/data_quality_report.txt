@@ -1,0 +1,47 @@
+CSV ETL CLEANER — DATA QUALITY REPORT
+==================================================
+Generated:   2026-06-21T16:01:55
+Input file:  sample_messy_input.csv
+
+ROW ACCOUNTING
+--------------------------------------------------
+Rows read (in):           21
+Rows rejected:            5
+Duplicates removed:       2
+Rows written (out):       14
+Reconciliation:           OK (14 + 5 + 2 = 21 vs 21)
+
+ISSUES BY FIELD
+--------------------------------------------------
+  email: 2
+  full_name: 1
+  phone: 1
+  signup_date: 1
+
+NULL / EMPTY OPTIONAL FIELDS (in cleaned output)
+--------------------------------------------------
+  record_id: 0
+  phone: 0
+
+PLAN DISTRIBUTION
+--------------------------------------------------
+  enterprise: 3
+  free: 2
+  pro: 9
+
+MONTHLY SPEND (cleaned rows)
+--------------------------------------------------
+  Total:       3,516.00
+  Average:       251.14
+  Max:         1,500.00
+
+REJECTED ROW DETAILS
+--------------------------------------------------
+  row 5 | phone: unparseable phone (raw='not-a-phone')
+  row 6 | full_name: missing or empty name (raw='')
+  row 7 | email: invalid or missing email (raw='gina@invalid')
+  row 8 | signup_date: unparseable signup date (raw='not-a-date')
+  row 20 | email: invalid or missing email (raw='')
+
+==================================================
+END OF REPORT

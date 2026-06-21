@@ -1,0 +1,44 @@
+{
+  "question": "What is the refund policy?",
+  "answer": "CliraFlow offers a 14-day money-back guarantee on all paid plans. Contact support@cliraflow.example within 14 days of your first charge for a full refund. Annual plans may receive pro-rata refunds for unused months after the 14-day window.",
+  "citations": [
+    {
+      "source": "faq.md",
+      "chunk_id": 3,
+      "excerpt": "# CliraFlow FAQ  ## What is the refund policy?  We offer a **14-day money-back guarantee** on all paid plans. Contact...",
+      "score": 0.4206
+    },
+    {
+      "source": "api_guide.txt",
+      "chunk_id": 2,
+      "excerpt": "atus. POST /workflows/{id}/run Trigger a manual run with optional input payload.  Rate limits ----------- Starter: 60...",
+      "score": 0.1702
+    },
+    {
+      "source": "product_overview.md",
+      "chunk_id": 8,
+      "excerpt": "ilters** let you branch on field values before an action runs.  ## Pricing tiers  | Tier       | Price   | Runs / mon...",
+      "score": 0.144
+    }
+  ],
+  "retrieved": [
+    {
+      "source": "faq.md",
+      "chunk_id": 3,
+      "score": 0.4206,
+      "text": "# CliraFlow FAQ\n\n## What is the refund policy?\n\nWe offer a **14-day money-back guarantee** on all paid plans. Contact\nsupport@cliraflow.example within 14 days of your first charge for a full\nrefund. Annual plans are refunded pro-rata for unused months after the\n14-day window.\n\n## Can I export my data?"
+    },
+    {
+      "source": "api_guide.txt",
+      "chunk_id": 2,
+      "score": 0.1702,
+      "text": "atus.\nPOST /workflows/{id}/run Trigger a manual run with optional input payload.\n\nRate limits\n-----------\nStarter: 60 requests/minute. Growth: 300 requests/minute.\nExceeding the limit returns HTTP 429 with Retry-After header.\n\nWebhooks\n--------\nOutbound webhooks sign payloads with HMAC-SHA256 using your webhook secret.\nVerify the X-CliraFlow-Signature header before processing events."
+    },
+    {
+      "source": "product_overview.md",
+      "chunk_id": 8,
+      "score": 0.144,
+      "text": "ilters** let you branch on field values before an action runs.\n\n## Pricing tiers\n\n| Tier       | Price   | Runs / month |\n|------------|---------|--------------|\n| Starter    | $29/mo  | 2,000        |\n| Growth     | $79/mo  | 15,000       |\n| Enterprise | Custom  | Unlimited    |\n\nAll tiers include email support. Growth and Enterprise include priority SLA.\n\n## Data retention"
+    }
+  ]
+}

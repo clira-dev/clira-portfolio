@@ -1,0 +1,180 @@
+{
+  "scan_target": "sample_project",
+  "scanned_at": "2025-06-21T12:00:00Z",
+  "files_scanned": 5,
+  "summary": {
+    "critical": 4,
+    "high": 6,
+    "medium": 4,
+    "low": 1,
+    "info": 0
+  },
+  "findings": [
+    {
+      "id": "SEC-002",
+      "severity": "critical",
+      "category": "leaked_secret",
+      "rule": "aws_access_key",
+      "file": ".env",
+      "line": 3,
+      "message": "Possible AWS access key ID detected",
+      "recommendation": "Rotate the key immediately and load credentials from a secrets manager or IAM role.",
+      "snippet_redacted": "AWS_ACCESS_KEY_ID=AKIA***REDACTED"
+    },
+    {
+      "id": "SEC-003",
+      "severity": "critical",
+      "category": "leaked_secret",
+      "rule": "anthropic_api_key",
+      "file": ".env",
+      "line": 5,
+      "message": "Possible Anthropic API key detected",
+      "recommendation": "Revoke the key in the Anthropic console and reference ANTHROPIC_API_KEY from the environment only.",
+      "snippet_redacted": "ANTHROPIC_API_KEY=sk-a***REDACTED"
+    },
+    {
+      "id": "SEC-014",
+      "severity": "critical",
+      "category": "leaked_secret",
+      "rule": "private_key_block",
+      "file": "keys/deploy.pem",
+      "line": 1,
+      "message": "Private key material detected in a tracked file",
+      "recommendation": "Remove the key from the repository, rotate it, and use a secrets manager or secure key store.",
+      "snippet_redacted": "----***REDACTED"
+    },
+    {
+      "id": "SEC-015",
+      "severity": "critical",
+      "category": "leaked_secret",
+      "rule": "stripe_live_key",
+      "file": "settings.yaml",
+      "line": 8,
+      "message": "Possible Stripe live secret key detected",
+      "recommendation": "Roll the key in the Stripe dashboard and store it in a vault, not source control.",
+      "snippet_redacted": "secret_key: sk_l***REDACTED"
+    },
+    {
+      "id": "SEC-004",
+      "severity": "high",
+      "category": "leaked_secret",
+      "rule": "database_url_password",
+      "file": ".env",
+      "line": 6,
+      "message": "Database connection string with embedded password",
+      "recommendation": "Use IAM auth, connection pooling with vault-backed credentials, or split user/password env vars.",
+      "snippet_redacted": "DATABASE_URL=post***REDACTEDdb.internal:5432/billing"
+    },
+    {
+      "id": "SEC-005",
+      "severity": "high",
+      "category": "weak_setting",
+      "rule": "debug_enabled",
+      "file": "config.py",
+      "line": 3,
+      "message": "Debug mode enabled in configuration",
+      "recommendation": "Disable DEBUG in production builds and gate verbose errors behind environment flags.",
+      "snippet_redacted": "DEBU***REDACTED"
+    },
+    {
+      "id": "SEC-010",
+      "severity": "high",
+      "category": "weak_setting",
+      "rule": "ssl_verify_disabled",
+      "file": "config.py",
+      "line": 11,
+      "message": "TLS certificate verification disabled",
+      "recommendation": "Enable certificate verification; use a proper CA bundle or internal PKI trust store.",
+      "snippet_redacted": "ssl_***REDACTED"
+    },
+    {
+      "id": "SEC-011",
+      "severity": "high",
+      "category": "weak_setting",
+      "rule": "tls_disabled",
+      "file": "config.py",
+      "line": 12,
+      "message": "TLS explicitly disabled",
+      "recommendation": "Require TLS for data in transit; terminate TLS at the edge or service mesh.",
+      "snippet_redacted": "use_***REDACTED"
+    },
+    {
+      "id": "SEC-012",
+      "severity": "high",
+      "category": "weak_setting",
+      "rule": "weak_jwt_secret",
+      "file": "config.py",
+      "line": 14,
+      "message": "Weak or placeholder JWT/application secret",
+      "recommendation": "Generate a long random secret and load it from a vault; rotate on deploy.",
+      "snippet_redacted": "JWT_***REDACTED"
+    },
+    {
+      "id": "SEC-013",
+      "severity": "high",
+      "category": "leaked_secret",
+      "rule": "hardcoded_api_assignment",
+      "file": "config.py",
+      "line": 15,
+      "message": "Hard-coded API key or secret assignment",
+      "recommendation": "Move the value to environment variables or a secrets manager; never commit literals.",
+      "snippet_redacted": "API_***REDACTED"
+    },
+    {
+      "id": "SEC-001",
+      "severity": "medium",
+      "category": "misconfiguration",
+      "rule": "committed_env_file",
+      "file": ".env",
+      "line": 1,
+      "message": "Environment file present in scanned tree",
+      "recommendation": "Keep .env files out of version control; commit .env.example with placeholders only.",
+      "snippet_redacted": ".env"
+    },
+    {
+      "id": "SEC-007",
+      "severity": "medium",
+      "category": "weak_setting",
+      "rule": "cors_wildcard",
+      "file": "config.py",
+      "line": 7,
+      "message": "Overly permissive CORS origin wildcard",
+      "recommendation": "Restrict allowed origins to known front-end hosts.",
+      "snippet_redacted": "CORS***REDACTED"
+    },
+    {
+      "id": "SEC-008",
+      "severity": "medium",
+      "category": "weak_setting",
+      "rule": "insecure_cookie",
+      "file": "config.py",
+      "line": 8,
+      "message": "Session cookie missing Secure or HttpOnly hardening",
+      "recommendation": "Set Secure and HttpOnly on authentication cookies; use SameSite where applicable.",
+      "snippet_redacted": "SESS***REDACTED"
+    },
+    {
+      "id": "SEC-009",
+      "severity": "medium",
+      "category": "weak_setting",
+      "rule": "insecure_cookie",
+      "file": "config.py",
+      "line": 9,
+      "message": "Session cookie missing Secure or HttpOnly hardening",
+      "recommendation": "Set Secure and HttpOnly on authentication cookies; use SameSite where applicable.",
+      "snippet_redacted": "SESS***REDACTED"
+    },
+    {
+      "id": "SEC-006",
+      "severity": "low",
+      "category": "weak_setting",
+      "rule": "bind_all_interfaces",
+      "file": "config.py",
+      "line": 4,
+      "message": "Service bound to all interfaces",
+      "recommendation": "Bind to localhost behind a reverse proxy unless public ingress is intentional.",
+      "snippet_redacted": "HOST***REDACTED"
+    }
+  ],
+  "narrative": "The scan surfaced multiple critical secret exposures (cloud API keys, a private key, and embedded database credentials) alongside high-severity production misconfigurations such as DEBUG mode and disabled TLS verification. Prioritize secret rotation and removing sensitive files from the repository before addressing CORS and cookie hardening."
+}
